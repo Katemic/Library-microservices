@@ -7,7 +7,7 @@ using ReservationAPIMicroservice.Data;
 using ReservationAPIMicroservice.Events;
 using ReservationAPIMicroservice.Models;
 
-namespace ReservationAPIMicroservice.Messaging;
+namespace ReservationAPIMicroservice.Services.RabbitMQ;
 
 public sealed class InventoryConsumerService(
     IServiceScopeFactory scopeFactory,
@@ -158,7 +158,7 @@ public sealed class InventoryConsumerService(
         };
     }
 
-    private async Task ProcessMessageAsync(
+    public async Task ProcessMessageAsync(
         string routingKey,
         byte[] body,
         CancellationToken ct)

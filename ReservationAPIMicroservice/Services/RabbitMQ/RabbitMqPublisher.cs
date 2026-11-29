@@ -4,8 +4,8 @@ using ReservationAPIMicroservice.Models;
 using System.Text;
 using System.Text.Json;
 
-namespace ReservationAPIMicroservice.Services;
-public sealed class RabbitMqPublisher : IAsyncDisposable
+namespace ReservationAPIMicroservice.Services.RabbitMQ;
+public sealed class RabbitMqPublisher : IRabbitMqPublisher, IAsyncDisposable
 {
     private const string ExchangeName = "reservation.events";
 

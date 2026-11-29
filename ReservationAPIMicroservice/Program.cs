@@ -2,10 +2,10 @@
 using Microsoft.EntityFrameworkCore;
 using RabbitMQ.Client;
 using ReservationAPIMicroservice.Data;
-using ReservationAPIMicroservice.Messaging;
 using ReservationAPIMicroservice.Services;
-using ReservationAPIMicroservice.Services.Consumers;
+using ReservationAPIMicroservice.Services.RabbitMQ;
 using System.Reflection;
+using Asp.Versioning;
 
 var builder = WebApplication.CreateBuilder(args);
 Console.WriteLine("Starting app");
@@ -19,6 +19,16 @@ builder.Services.AddDbContext<ReservationDbContext>(options =>
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services
+    .AddApiVersioning(options =>
+    {
+        options.DefaultApiVersion = new ApiVersion(1, 0);
+        options.AssumeDefaultVersionWhenUnspecified = true;
+        options.ReportApiVersions = true;
+        options.ApiVersionReader = new UrlSegmentApiVersionReader();
+    })
+    .AddMvc();
 
 // RabbitMQ
 var rabbitHost = builder.Configuration["RabbitMQ:Host"] ?? "localhost";
@@ -40,8 +50,12 @@ builder.Services.AddSingleton<IConnection>(_ =>
         .GetResult();
 });
 
-builder.Services.AddSingleton<RabbitMqPublisher>();
-
+builder.Services.AddScoped<
+    IReservationService,
+    ReservationService>();
+builder.Services.AddScoped<
+    IRabbitMqPublisher,
+    RabbitMqPublisher>();
 builder.Services.AddHostedService<InventoryConsumerService>();
 builder.Services.AddHostedService<ItemConsumerService>();
 
@@ -69,3 +83,5 @@ catch (Exception ex)
 }
 
 app.Run();
+
+public partial class Program { }
