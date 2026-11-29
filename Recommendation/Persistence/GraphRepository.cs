@@ -145,7 +145,6 @@ public sealed class GraphRepository
                     mediaType = item.MediaType,
                     releaseYear = item.ReleaseYear,
                     description = item.Description,
-                    reviewSummary = item.ReviewSummary,
                     image = item.Image,
                     averageStars = item.AverageStars,
                     isDeleted = item.IsDeleted ?? false,
@@ -203,8 +202,7 @@ public sealed class GraphRepository
                     new
                     {
                         itemId = message.ItemId,
-                        id = item.Language.Id,
-                        name = item.Language.Name
+                        name = item.Language.Name.Trim()
                     });
             }
 
@@ -281,10 +279,10 @@ public sealed class GraphRepository
                 {
                     itemId = message.ItemId,
                     genres = (item.Genres ?? [])
+                        .Where(g => !string.IsNullOrWhiteSpace(g.Name))
                         .Select(g => new
                         {
-                            id = g.Id,
-                            name = g.Name
+                            name = g.Name!.Trim()
                         })
                         .ToList()
                 });
@@ -306,10 +304,10 @@ public sealed class GraphRepository
                 {
                     itemId = message.ItemId,
                     tags = (item.Tags ?? [])
+                        .Where(t => !string.IsNullOrWhiteSpace(t.Name))
                         .Select(t => new
                         {
-                            id = t.Id,
-                            name = t.Name
+                            name = t.Name!.Trim()
                         })
                         .ToList()
                 });
@@ -318,7 +316,8 @@ public sealed class GraphRepository
             // 8. Book details
             // ----------------------------------
 
-            if (item.BookDetails is not null)
+            if (item.BookDetails is not null &&
+                !string.IsNullOrWhiteSpace(item.BookDetails.ISBN))
             {
                 await RunAsync(
                     tx,
@@ -335,7 +334,7 @@ public sealed class GraphRepository
                     new
                     {
                         itemId = message.ItemId,
-                        isbn = item.BookDetails.ISBN,
+                        isbn = item.BookDetails.ISBN.Trim(),
                         pages = item.BookDetails.NoOfPages,
                         edition = item.BookDetails.Version
                     });
