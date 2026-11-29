@@ -1,0 +1,115 @@
+
+name: System CI
+
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - 'Loan/**'
+      - 'ReservationAPIMicroservice/**'
+      - 'LoanReservationSystemTest/**'
+      - 'compose.integration.yaml'
+      - '.github/workflows/system-ci.yml'
+
+  pull_request:
+    paths:
+      - 'Loan/**'
+      - 'ReservationAPIMicroservice/**'
+      - 'LoanReservationSystemTest/**'
+      - 'compose.integration.yaml'
+      - '.github/workflows/system-ci.yml'
+
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  ENV_FILE: LoanReservationSystemTest/system-test.env
+  COMPOSE: docker compose -f compose.integration.yaml --env-file LoanReservationSystemTest/system-test.env -p loan-reservation-systemtest
+
+jobs:
+  loan-reservation-tests:
+    name: Loan and Reservation cooperation tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Create test environment
+        run: |
+          echo "RABBIT_USER=systemtest" > "$ENV_FILE"
+
+          for name in \
+            RABBIT_PASSWORD \
+            LOAN_ROOT_PASSWORD \
+            LOAN_DB_PASSWORD \
+            RESERVATION_ROOT_PASSWORD \
+            RESERVATION_DB_PASSWORD
+          do
+            value=$(openssl rand -hex 16)
+
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$ENV_FILE"
+          done
+
+      - name: Start dependent services
+        run: $COMPOSE up -d --build loan-api reservation-api
+
+      - name: Restore dependencies
+        run: >
+          dotnet restore
+          LoanReservationSystemTest/LoanReservationSystemTest.csproj
+
+      - name: Build
+        run: >
+          dotnet build
+          LoanReservationSystemTest/LoanReservationSystemTest.csproj
+          --configuration Release
+          --no-restore
+
+      - name: Run system cooperation tests
+        run: >
+          dotnet test
+          LoanReservationSystemTest/LoanReservationSystemTest.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --
+          --report-trx
+          --results-directory ${{ github.workspace }}/TestResults
+
+      - name: Show service logs
+        if: failure()
+        run: >
+          $COMPOSE logs --no-color
+          loan-api
+          reservation-api
+          loan-flyway
+          reservation-flyway
+          rabbitmq
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: loan-reservation-system-test-results
+          path: TestResults/
+          if-no-files-found: warn
+
+      - name: Stop containers and remove test data
+        if: always()
+        run: |
+          if [ -f "$ENV_FILE" ]; then
+            $COMPOSE down -v --remove-orphans
+            rm -f "$ENV_FILE"
+          fi

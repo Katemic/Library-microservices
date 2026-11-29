@@ -1,0 +1,45 @@
+name: Notification CI
+
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - 'Notification/**'
+      - '.github/workflows/notification-ci.yml'
+      - '.github/workflows/notification-cicd.yml'
+
+  pull_request:
+    paths:
+      - 'Notification/**'
+      - '.github/workflows/notification-ci.yml'
+      - '.github/workflows/notification-cicd.yml'
+
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Notification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore Notification/Notification.csproj
+
+      - name: Build
+        run: >
+          dotnet build Notification/Notification.csproj
+          --configuration Release
+          --no-restore

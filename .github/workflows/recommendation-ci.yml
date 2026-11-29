@@ -1,0 +1,154 @@
+
+name: Recommendation CI
+
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - 'Recommendation/**'
+      - 'Recommendation.UnitTest/**'
+      - 'Recommendation.IntegrationTests/**'
+      - 'kubernetes/recommendation-*/**'
+      - 'kubernetes/rabbitmq/**'
+      - 'scripts/recommendation-load.py'
+      - 'docker-compose.yaml'
+      - 'compose.integration.yaml'
+      - '.env.example'
+      - '.github/workflows/recommendation-ci.yml'
+      - '.github/workflows/recommendation-cicd.yml'
+
+  pull_request:
+    paths:
+      - 'Recommendation/**'
+      - 'Recommendation.UnitTest/**'
+      - 'Recommendation.IntegrationTests/**'
+      - '.github/workflows/recommendation-ci.yml'
+      - '.github/workflows/recommendation-cicd.yml'
+
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Build and run unit tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: >
+          dotnet restore
+          Recommendation.UnitTest/Recommendation.UnitTest.csproj
+
+      - name: Build
+        run: >
+          dotnet build
+          Recommendation.UnitTest/Recommendation.UnitTest.csproj
+          --configuration Release
+          --no-restore
+
+      - name: Run unit tests
+        run: >
+          dotnet test
+          Recommendation.UnitTest/Recommendation.UnitTest.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --logger "trx;LogFileName=recommendation-unit-tests.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recommendation-unit-test-results
+          path: TestResults/
+          if-no-files-found: warn
+
+  integration-tests:
+    name: Build and run integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      neo4j:
+        image: neo4j:5
+        env:
+          NEO4J_AUTH: neo4j/testpassword
+        ports:
+          - 7687:7687
+        options: >-
+          --health-cmd "cypher-shell -u neo4j -p testpassword 'RETURN 1'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+      rabbitmq:
+        image: rabbitmq:4-management
+        env:
+          RABBITMQ_DEFAULT_USER: test
+          RABBITMQ_DEFAULT_PASS: testpassword
+        ports:
+          - 5672:5672
+          - 15672:15672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Initialize Neo4j schema
+        run: |
+          docker exec -i ${{ job.services.neo4j.id }} \
+            cypher-shell -u neo4j -p testpassword \
+            < Recommendation/Database/schema.cypher
+
+      - name: Restore dependencies
+        run: >
+          dotnet restore
+          Recommendation.IntegrationTests/Recommendation.IntegrationTests.csproj
+
+      - name: Build
+        run: >
+          dotnet build
+          Recommendation.IntegrationTests/Recommendation.IntegrationTests.csproj
+          --configuration Release
+          --no-restore
+
+      - name: Run integration tests
+        run: >
+          dotnet test
+          Recommendation.IntegrationTests/Recommendation.IntegrationTests.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --logger "trx;LogFileName=recommendation-integration-tests.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recommendation-integration-test-results
+          path: TestResults/
+          if-no-files-found: warn

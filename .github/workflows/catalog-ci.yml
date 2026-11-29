@@ -1,31 +1,65 @@
-﻿name: Catalog CI
+﻿
+name: Catalog CI
 
 on:
   push:
+    branches-ignore:
+      - main
     paths:
       - 'Catalog/**'
       - 'Catalog.Tests/**'
       - '.github/workflows/catalog-ci.yml'
+      - '.github/workflows/catalog-cicd.yml'
 
   pull_request:
     paths:
       - 'Catalog/**'
       - 'Catalog.Tests/**'
       - '.github/workflows/catalog-ci.yml'
+      - '.github/workflows/catalog-cicd.yml'
 
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 jobs:
-  catalog-unit-tests:
-    name: Catalog Unit Tests
+  build-and-test:
+    name: Build and test Catalog
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Catalog unit tests
-        uses: ./Catalog/.github/actions/unit-tests
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore Catalog.Tests/Catalog.Tests.csproj
+
+      - name: Build
+        run: >
+          dotnet build Catalog.Tests/Catalog.Tests.csproj
+          --configuration Release
+          --no-restore
+
+      - name: Run unit tests
+        run: >
+          dotnet test Catalog.Tests/Catalog.Tests.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --logger "trx;LogFileName=catalog-unit-tests.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalog-test-results
+          path: TestResults/
+          if-no-files-found: warn
