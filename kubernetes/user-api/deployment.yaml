@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: user-api
-        image: katemic/library-user:v0.1
+        image: katemic/library-user:v0.2
         imagePullPolicy: Always
         env:
         - name: USER_DB_PASSWORD

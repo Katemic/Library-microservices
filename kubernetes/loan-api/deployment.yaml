@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: loan-api
-        image: katemic/library-loan:v0.1
+        image: katemic/library-loan:v0.2
         imagePullPolicy: Always
         env:
         - name: LOAN_DB_PASSWORD

@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: reservation-api
-        image: katemic/library-reservation:v0.1
+        image: katemic/library-reservation:v0.2
         imagePullPolicy: Always
         env:
         - name: RESERVATION_DB_PASSWORD

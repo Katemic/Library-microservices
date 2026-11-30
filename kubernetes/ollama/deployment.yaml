@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+  namespace: library
+spec:
+  replicas: 1
+
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: ollama
+
+  template:
+    metadata:
+      labels:
+        app: ollama
+
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 11434
+
+          env:
+            - name: OLLAMA_HOST
+              value: "0.0.0.0:11434"
+
+            - name: OLLAMA_MODELS
+              value: "/root/.ollama/models"
+
+            - name: OLLAMA_KEEP_ALIVE
+              value: "0"
+
+            - name: OLLAMA_NUM_PARALLEL
+              value: "1"
+
+            - name: OLLAMA_MAX_LOADED_MODELS
+              value: "1"
+
+            - name: OLLAMA_CONTEXT_LENGTH
+              value: "2048"
+
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 3Gi
+
+          volumeMounts:
+            - name: model-data
+              mountPath: /root/.ollama
+
+          startupProbe:
+            httpGet:
+              path: /api/tags
+              port: 11434
+            periodSeconds: 10
+            failureThreshold: 30
+            timeoutSeconds: 5
+
+          readinessProbe:
+            httpGet:
+              path: /api/tags
+              port: 11434
+            periodSeconds: 10
+            timeoutSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /api/tags
+              port: 11434
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+
+      volumes:
+        - name: model-data
+          persistentVolumeClaim:
+            claimName: ollama-data

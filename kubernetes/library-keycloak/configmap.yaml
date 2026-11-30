@@ -178,7 +178,7 @@ data:
     \  \"roles\": [\n          \"manage-account\",\n          \"view-groups\"\n        ]\n      }\n    ]\n  },\n\
     \  \"users\": [\n    {\n      \"username\": \"service-account-userservice-backend\",\n      \"enabled\": true,\n\
     \      \"serviceAccountClientId\": \"userservice-backend\",\n      \"clientRoles\": {\n        \"realm-management\"\
-    : [ \"view-users\" ]\n      }\n    }\n  ],\n  \"clients\": [\n    {\n      \"id\": \"b910703b-d0c3-4c37-8019-b42feae0473e\"\
+    : [ \"view-users\", \"manage-users\" ]\n      }\n    }\n  ],\n  \"clients\": [\n    {\n      \"id\": \"b910703b-d0c3-4c37-8019-b42feae0473e\"\
     ,\n      \"clientId\": \"account\",\n      \"name\": \"${client_account}\",\n      \"rootUrl\": \"${authBaseUrl}\"\
     ,\n      \"baseUrl\": \"/realms/Library/account/\",\n      \"surrogateAuthRequired\": false,\n      \"enabled\"\
     : true,\n      \"alwaysDisplayInConsole\": false,\n      \"clientAuthenticatorType\": \"client-secret\",\n \

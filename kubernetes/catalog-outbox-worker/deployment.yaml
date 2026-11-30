@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: catalog-outbox-worker
-          image: katemic/library-catalog:keda-v1
+          image: katemic/library-catalog:v0.2
           imagePullPolicy: Always
 
           env:

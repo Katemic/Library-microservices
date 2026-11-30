@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: catalog-api
-        image: katemic/library-catalog:keda-v1
+        image: katemic/library-catalog:v0.2
         imagePullPolicy: Always
         env:
         - name: CATALOG_DB_PASSWORD

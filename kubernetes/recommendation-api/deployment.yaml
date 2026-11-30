@@ -1,3 +1,4 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -16,7 +17,7 @@ spec:
     spec:
       containers:
       - name: recommendation-api
-        image: katemic/library-recommendation:keda-v1
+        image: katemic/library-recommendation:v0.2
         imagePullPolicy: Always
         env:
         - name: NEO4J_PASSWORD
@@ -54,6 +55,15 @@ spec:
           value: $(RABBIT_PASSWORD)
         - name: Recommendation__ProcessingDelayMs
           value: "0"
+
+        # Ollama AI configuration
+        - name: Ollama__BaseUrl
+          value: "http://ollama:11434"
+        - name: Ollama__Model
+          value: "llama3.2:1b"
+        - name: Ollama__TimeoutSeconds
+          value: "120"
+
         ports:
         - name: http
           containerPort: 8080
@@ -65,8 +75,9 @@ spec:
             memory: 750Mi
         readinessProbe:
           httpGet:
-            path: /health/neo4j
+            path: /api/v1/health/neo4j
             port: 8080
           initialDelaySeconds: 10
           periodSeconds: 10
+          timeoutSeconds: 5
           failureThreshold: 15
