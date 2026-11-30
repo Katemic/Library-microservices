@@ -9,12 +9,6 @@ on:
       - 'Recommendation/**'
       - 'Recommendation.UnitTest/**'
       - 'Recommendation.IntegrationTests/**'
-      - 'kubernetes/recommendation-*/**'
-      - 'kubernetes/rabbitmq/**'
-      - 'scripts/recommendation-load.py'
-      - 'docker-compose.yaml'
-      - 'compose.integration.yaml'
-      - '.env.example'
       - '.github/workflows/recommendation-ci.yml'
       - '.github/workflows/recommendation-cicd.yml'
 
