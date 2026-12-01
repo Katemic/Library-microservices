@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: notification-worker
-        image: katemic/library-notification:v0.2
+        image: katemic/library-notification:auth-cffbd115b24130de89e35440b42af6dfec4efa70
         imagePullPolicy: Always
         env:
         - name: NOTIFICATION_DB_PASSWORD

@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: catalog-outbox-worker
-          image: katemic/library-catalog:v0.2
+          image: katemic/library-catalog:auth-cffbd115b24130de89e35440b42af6dfec4efa70
           imagePullPolicy: Always
 
           env:
