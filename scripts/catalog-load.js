@@ -1,3 +1,4 @@
+
 // JavaScript source code
 
 import http from "k6/http";
@@ -12,7 +13,11 @@ export const options = {
     ]
 };
 
-const URL = "http://localhost:30081/graphql";
+// Default to the Kong API Gateway.
+// Override using the CATALOG_URL environment variable.
+const URL =
+    __ENV.CATALOG_URL ||
+    "http://localhost:30080/graphql";
 
 const query = JSON.stringify({
     query: `

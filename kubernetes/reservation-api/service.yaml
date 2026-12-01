@@ -6,9 +6,8 @@ metadata:
 spec:
   selector:
     app: reservation-api
-  type: NodePort
+  type: ClusterIP
   ports:
-  - name: tcp-8080
-    port: 8080
-    targetPort: 8080
-    nodePort: 30083
+    - name: tcp-8080
+      port: 8080
+      targetPort: 8080

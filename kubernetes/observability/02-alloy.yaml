@@ -1,6 +1,6 @@
 # This is intentionally a single Deployment for a small Docker Desktop cluster.
-# Alloy tails Catalog API and Outbox Worker pods using Kubernetes API
-# (no hostPath mounts).
+# Alloy tails Catalog API, Outbox Worker and Kong API Gateway pods
+# using the Kubernetes API (no hostPath mounts).
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -41,12 +41,17 @@ metadata:
   namespace: library
 data:
   config.alloy: |
-    // Discover both Catalog API and Outbox Worker pods.
+    // ========================================
+    // CATALOG API AND OUTBOX WORKER
+    // ========================================
+
     discovery.kubernetes "catalog_pods" {
       role = "pod"
+
       namespaces {
         names = ["library"]
       }
+
       selectors {
         role = "pod"
         label = "app in (catalog-api,catalog-outbox-worker)"
@@ -92,6 +97,67 @@ data:
       targets = discovery.relabel.catalog_logs.output
       forward_to = [loki.write.local.receiver]
     }
+
+    // ========================================
+    // KONG API GATEWAY
+    // ========================================
+
+    discovery.kubernetes "kong_pods" {
+      role = "pod"
+
+      namespaces {
+        names = ["library"]
+      }
+
+      selectors {
+        role = "pod"
+        label = "app=kong"
+      }
+    }
+
+    discovery.relabel "kong_logs" {
+      targets = discovery.kubernetes.kong_pods.targets
+
+      rule {
+        source_labels = ["__meta_kubernetes_pod_container_name"]
+        action = "keep"
+        regex = "kong"
+      }
+
+      rule {
+        target_label = "job"
+        replacement = "kong"
+      }
+
+      rule {
+        target_label = "service"
+        replacement = "api-gateway"
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_namespace"]
+        target_label = "namespace"
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_pod_name"]
+        target_label = "pod"
+      }
+
+      rule {
+        source_labels = ["__meta_kubernetes_pod_container_name"]
+        target_label = "container"
+      }
+    }
+
+    loki.source.kubernetes "kong" {
+      targets = discovery.relabel.kong_logs.output
+      forward_to = [loki.write.local.receiver]
+    }
+
+    // ========================================
+    // SHARED LOKI OUTPUT
+    // ========================================
 
     loki.write "local" {
       endpoint {

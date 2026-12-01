@@ -6,9 +6,9 @@ metadata:
 spec:
   selector:
     app: catalog-api
-  type: NodePort
+  type: ClusterIP
   ports:
-  - name: tcp-8080
-    port: 8080
-    targetPort: 8080
-    nodePort: 30081
+    - name: tcp-8080
+      port: 8080
+      targetPort: 8080
+

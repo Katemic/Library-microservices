@@ -1,6 +1,6 @@
 # RabbitMQ native metrics instead of third-party kbudde exporter.
-# Collects RabbitMQ, Kubernetes object state, container resources
-# and KEDA operator metrics.
+# Collects RabbitMQ, Kubernetes object state, container resources,
+# KEDA operator metrics and Kong API Gateway metrics.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -63,6 +63,17 @@ data:
         static_configs:
           - targets:
               - keda-operator.keda.svc.cluster.local:8080
+
+      # Kong API Gateway metrics
+      - job_name: kong
+        scrape_interval: 15s
+        metrics_path: /metrics
+
+        dns_sd_configs:
+          - names:
+              - kong-metrics.library.svc.cluster.local
+            type: A
+            port: 8100
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

@@ -6,9 +6,8 @@ metadata:
 spec:
   selector:
     app: recommendation-api
-  type: NodePort
+  type: ClusterIP
   ports:
-  - name: tcp-8080
-    port: 8080
-    targetPort: 8080
-    nodePort: 30085
+    - name: tcp-8080
+      port: 8080
+      targetPort: 8080

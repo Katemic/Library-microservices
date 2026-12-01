@@ -1,0 +1,119 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kong
+  namespace: library
+spec:
+  replicas: 1
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  selector:
+    matchLabels:
+      app: kong
+
+  template:
+    metadata:
+      labels:
+        app: kong
+
+    spec:
+      automountServiceAccountToken: false
+
+      containers:
+        - name: kong
+          image: kong:3.9.5-ubuntu
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: proxy
+              containerPort: 8000
+
+            - name: status
+              containerPort: 8100
+
+          env:
+            # Run Kong without a database.
+            - name: KONG_DATABASE
+              value: "off"
+
+            # Load the declarative configuration.
+            - name: KONG_DECLARATIVE_CONFIG
+              value: /etc/kong/declarative/kong.yml
+
+            # Public API proxy.
+            - name: KONG_PROXY_LISTEN
+              value: "0.0.0.0:8000"
+
+            # Disable administrative endpoints.
+            - name: KONG_ADMIN_LISTEN
+              value: "off"
+
+            - name: KONG_ADMIN_GUI_LISTEN
+              value: "off"
+
+            # Internal monitoring endpoint.
+            - name: KONG_STATUS_LISTEN
+              value: "0.0.0.0:8100"
+
+            # Send logs to Kubernetes container logs.
+            - name: KONG_PROXY_ACCESS_LOG
+              value: /dev/stdout
+
+            - name: KONG_PROXY_ERROR_LOG
+              value: /dev/stderr
+
+            - name: KONG_LOG_LEVEL
+              value: notice
+
+            # Limit workers for the local cluster.
+            - name: KONG_NGINX_WORKER_PROCESSES
+              value: "1"
+
+          volumeMounts:
+            - name: kong-config
+              mountPath: /etc/kong/declarative
+              readOnly: true
+
+          startupProbe:
+            httpGet:
+              path: /status
+              port: status
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+
+          readinessProbe:
+            httpGet:
+              path: /status/ready
+              port: status
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /status
+              port: status
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+
+            limits:
+              cpu: "1"
+              memory: 768Mi
+
+      volumes:
+        - name: kong-config
+          configMap:
+            name: kong-config
