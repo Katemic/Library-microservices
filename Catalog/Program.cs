@@ -1,3 +1,4 @@
+using Library.Security;
 using Catalog.GraphQL;
 using Catalog.Messaging;
 using Catalog.Persistence.Read;
@@ -11,6 +12,9 @@ using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddLibraryAuthentication(builder.Configuration, builder.Environment);
+builder.Services.AddDirectFrontendCors();
 
 //SQL stuff
 var connectionString = builder.Configuration
@@ -69,6 +73,7 @@ builder.Services.AddSingleton<
 //graphql stuff
 builder.Services
     .AddGraphQLServer()
+    .AddAuthorization()
     .AddQueryType<Query>()
     .AddMutationType<Mutation>();
 
@@ -91,17 +96,21 @@ if (builder.Configuration.GetValue<bool>(
 
 var app = builder.Build();
 
+app.UseHttpsRedirection();
+app.UseRouting();
+if (app.Environment.IsDevelopment() &&
+    app.Configuration.GetValue<bool>("Frontend:EnableDirectCors"))
+    app.UseCors("DirectFrontend");
+app.UseAuthentication();
+app.UseAuthorization();
+
+
 //more graphql stuff
 app.MapGraphQL("/graphql");
 
 //health check endpoint
 app.MapGet("/health", () =>
     Results.Ok(new { status = "ok", service = "catalog" }));
-
-
-// Configure the HTTP request pipeline.
-
-app.UseHttpsRedirection();
 
 
 app.Run();

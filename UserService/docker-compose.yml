@@ -1,4 +1,4 @@
-﻿services:
+services:
   user-api:
     build:
       context: .
@@ -9,6 +9,7 @@
 
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      Frontend__EnableDirectCors: "true"
       ASPNETCORE_HTTP_PORTS: "8080"
 
       # Database connection
@@ -25,7 +26,7 @@
       Keycloak__Authority: "http://localhost:8081/realms/Library"
 
       # Expected audience of JWT access tokens
-      Keycloak__Audience: "library-userservice"
+      Keycloak__Audience: "library-api"
 
       # Internal URL used to reach Keycloak from the container
       Keycloak__InternalBaseUrl: "http://library-keycloak:8080"
@@ -109,6 +110,7 @@
 
       # Backend client secret
       KEYCLOAK_BACKEND_CLIENT_SECRET: ${KEYCLOAK_BACKEND_CLIENT_SECRET}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
 
       # Optional Google login secret
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}

@@ -1,3 +1,6 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Loan.Controllers;
 using Loan.Data;
 using Loan.Messaging;
@@ -28,7 +31,7 @@ public sealed class LoanTestFixture : IDisposable
 
     public LoansController Controller { get; }
 
-    public LoanTestFixture(int loanPeriodDays = 30)
+    public LoanTestFixture(int loanPeriodDays = 30, string role = "admin", int? userId = null)
     {
         // An in-memory SQLite database lives only as long as its connection
         // is open, so the fixture keeps the connection until Dispose.
@@ -50,6 +53,21 @@ public sealed class LoanTestFixture : IDisposable
             Db,
             Publisher.Object,
             Options.Create(new LoanOptions { LoanPeriodDays = loanPeriodDays }));
+
+        var claims = new List<Claim>
+        {
+            new("sub", "unit-test-subject"),
+            new(ClaimTypes.Role, role)
+        };
+        if (userId.HasValue)
+            claims.Add(new Claim("library_user_id", userId.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        Controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity(claims, "Test"))
+            }
+        };
     }
 
     /// <summary>

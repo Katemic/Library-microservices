@@ -37,6 +37,12 @@ spec:
               key: RABBIT_PASSWORD
         - name: ASPNETCORE_ENVIRONMENT
           value: Development
+        - name: Keycloak__Authority
+          value: http://localhost:30086/realms/Library
+        - name: Keycloak__Audience
+          value: library-api
+        - name: Keycloak__InternalBaseUrl
+          value: http://library-keycloak:8080
         - name: ASPNETCORE_HTTP_PORTS
           value: '8080'
         - name: Neo4j__Uri

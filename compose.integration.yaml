@@ -182,6 +182,9 @@ services:
       - "127.0.0.1:18082:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      Keycloak__Authority: "http://localhost:8081/realms/Library"
+      Keycloak__Audience: "library-api"
+      Keycloak__InternalBaseUrl: "http://library-keycloak:8080"
       ASPNETCORE_HTTP_PORTS: "8080"
 
       ConnectionStrings__LoanWrite: "server=loan-mysql;port=3306;database=loan_write;user=loan_user;password=${LOAN_DB_PASSWORD}"
@@ -209,6 +212,9 @@ services:
       - "127.0.0.1:18081:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      Keycloak__Authority: "http://localhost:8081/realms/Library"
+      Keycloak__Audience: "library-api"
+      Keycloak__InternalBaseUrl: "http://library-keycloak:8080"
       ASPNETCORE_HTTP_PORTS: "8080"
 
       ConnectionStrings__CatalogWrite: "server=catalog-mysql;port=3306;database=catalog_write;user=catalog;password=${CATALOG_DB_PASSWORD}"
@@ -303,6 +309,9 @@ services:
 
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      Keycloak__Authority: "http://localhost:8081/realms/Library"
+      Keycloak__Audience: "library-api"
+      Keycloak__InternalBaseUrl: "http://library-keycloak:8080"
       ASPNETCORE_HTTP_PORTS: "8080"
 
       ConnectionStrings__DefaultConnection: "Server=reservation-mysql;Port=3306;Database=ReservationDb;User ID=reservationuser;Password=${RESERVATION_DB_PASSWORD}"
@@ -370,6 +379,7 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
 
       KEYCLOAK_BACKEND_CLIENT_SECRET: ${KEYCLOAK_BACKEND_CLIENT_SECRET}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
 
     ports:
       - "127.0.0.1:8081:8080"
@@ -402,7 +412,7 @@ services:
       RabbitMQ__Password: ${RABBIT_PASSWORD}
 
       Keycloak__Authority: "http://localhost:8081/realms/Library"
-      Keycloak__Audience: "library-userservice"
+      Keycloak__Audience: "library-api"
       Keycloak__InternalBaseUrl: "http://library-keycloak:8080"
 
       Keycloak__BackendClientId: ${KEYCLOAK_BACKEND_CLIENT_ID}
@@ -466,6 +476,9 @@ services:
 
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      Keycloak__Authority: "http://localhost:8081/realms/Library"
+      Keycloak__Audience: "library-api"
+      Keycloak__InternalBaseUrl: "http://library-keycloak:8080"
       ASPNETCORE_HTTP_PORTS: "8080"
 
       Neo4j__Uri: "bolt://recommendation-neo4j:7687"

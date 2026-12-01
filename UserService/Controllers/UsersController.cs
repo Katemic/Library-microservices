@@ -12,7 +12,7 @@ namespace UserService.Controllers
 
     // All endpoints require a valid JWT access token.
     // Specific endpoints can enforce additional role requirements.
-    [Authorize]
+    [Authorize(Policy = "LibraryUser")]
     public class UsersController : ControllerBase
     {
         // Service responsible for handling user-related business logic.
@@ -108,7 +108,7 @@ namespace UserService.Controllers
         // PUT: api/users/me
         // Allows authenticated users to update their own profile.
         // The user identity is retrieved from the validated JWT.
-        [Authorize]
+        [Authorize(Policy = "LibraryMember")]
         [HttpPut("me")]
         public async Task<IActionResult> UpdateCurrentUser(
             UpdateUserDto dto)
@@ -156,7 +156,19 @@ namespace UserService.Controllers
         public async Task<IActionResult> DeactivateUser(int id)
         {
             // Find and deactivate the user by ID (Soft Delete).
-            var success = await _userService.DeactivateUserAsync(id);
+            bool success;
+            try
+            {
+                success = await _userService.DeactivateUserAsync(id);
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(503, new { Message = "Account deactivation is incomplete. Retry the request." });
+            }
+            catch (TaskCanceledException) when (!HttpContext.RequestAborted.IsCancellationRequested)
+            {
+                return StatusCode(503, new { Message = "Account deactivation timed out. Retry the request." });
+            }
 
             // Return 404 if the user does not exist.
             if (!success)

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ReservationAPIMicroservice.Data;
@@ -24,9 +24,10 @@ namespace ReservationAPIMicroservice.Services
         }
 
         public async Task<List<ReservationResponseDto>>
-            GetAllReservationsAsync()
+            GetAllReservationsAsync(int? ownerId = null)
         {
             var reservations = await _context.Reservations
+                .Where(r => ownerId == null || r.UserId == ownerId)
                 .Select(r => new ReservationResponseDto
                 {
                     Id = r.Id,
@@ -44,13 +45,13 @@ namespace ReservationAPIMicroservice.Services
 
 
         public async Task<ReservationResponseDto?>
-        GetReservationById(int id)
+        GetReservationById(int id, int? ownerId = null)
         {
             var reservation = await (
                 from r in _context.Reservations.AsNoTracking()
                 join i in _context.Items.AsNoTracking()
                     on r.Item equals i.Id
-                where r.Id == id
+                where r.Id == id && (ownerId == null || r.UserId == ownerId)
                 select new ReservationResponseDto
                 {
                     Id = r.Id,
@@ -137,11 +138,11 @@ namespace ReservationAPIMicroservice.Services
             return Result<ReservationResponseDto>.Ok(response);
         }
 
-        public async Task<Reservation> DeleteReservationAsync(int id)
+        public async Task<Reservation?> DeleteReservationAsync(int id, int? ownerId = null)
         {
             var reservation = await _context.Reservations
             .Include(r => r.ItemNavigation)
-            .FirstOrDefaultAsync(r => r.Id == id);
+            .FirstOrDefaultAsync(r => r.Id == id && (ownerId == null || r.UserId == ownerId));
 
             if (reservation == null)
                 return null;

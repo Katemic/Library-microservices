@@ -1,4 +1,5 @@
-
+using Microsoft.OpenApi.Models;
+using Library.Security;
 using Microsoft.EntityFrameworkCore;
 using RabbitMQ.Client;
 using ReservationAPIMicroservice.Data;
@@ -8,6 +9,9 @@ using System.Reflection;
 using Asp.Versioning;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddLibraryAuthentication(builder.Configuration, builder.Environment);
+builder.Services.AddDirectFrontendCors();
 Console.WriteLine("Starting app");
 builder.Services.AddControllers();
 
@@ -18,7 +22,27 @@ builder.Services.AddDbContext<ReservationDbContext>(options =>
     ));
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Paste a Keycloak access token."
+    });
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecurityScheme
+        {
+            Reference = new OpenApiReference
+            {
+                Type = ReferenceType.SecurityScheme,
+                Id = "Bearer"
+            }
+        }] = Array.Empty<string>()
+    });
+});
 
 builder.Services
     .AddApiVersioning(options =>
@@ -60,6 +84,14 @@ builder.Services.AddHostedService<InventoryConsumerService>();
 builder.Services.AddHostedService<ItemConsumerService>();
 
 var app = builder.Build();
+
+app.UseRouting();
+if (app.Environment.IsDevelopment() &&
+    app.Configuration.GetValue<bool>("Frontend:EnableDirectCors"))
+    app.UseCors("DirectFrontend");
+app.UseAuthentication();
+app.UseAuthorization();
+
 
 app.MapGet("/health", () =>
     Results.Ok(new

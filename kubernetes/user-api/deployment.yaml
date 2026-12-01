@@ -57,7 +57,7 @@ spec:
         - name: Keycloak__Authority
           value: http://localhost:30086/realms/Library
         - name: Keycloak__Audience
-          value: library-userservice
+          value: library-api
         - name: Keycloak__InternalBaseUrl
           value: http://library-keycloak:8080
         - name: Keycloak__BackendClientId

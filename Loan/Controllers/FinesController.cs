@@ -1,3 +1,5 @@
+using Library.Security;
+using Microsoft.AspNetCore.Authorization;
 using Loan.Data;
 using Loan.Messaging;
 using Loan.Models;
@@ -8,6 +10,7 @@ namespace Loan.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Policy = "LibraryMember")]
 public class FinesController(
     LoanDbContext dbContext,
     IRabbitMqPublisher publisher) : ControllerBase
@@ -15,12 +18,19 @@ public class FinesController(
     [HttpGet]
     public async Task<ActionResult<List<Fine>>> GetAll(CancellationToken cancellationToken)
     {
-        return await dbContext.Fines
-            .AsNoTracking()
+        var query = dbContext.Fines.AsNoTracking();
+        if (!User.IsInRole("admin"))
+        {
+            var userId = User.GetLibraryUserId();
+            if (userId == null) return Forbid();
+            query = query.Where(fine => fine.LoanerId == userId.Value);
+        }
+        return await query
             .OrderByDescending(fine => fine.CreatedAtUtc)
             .ToListAsync(cancellationToken);
     }
 
+    [Authorize(Policy = "AdminOnly")]
     [HttpPost("{id:int}/pay")]
     public async Task<ActionResult<Fine>> Pay(
         int id,

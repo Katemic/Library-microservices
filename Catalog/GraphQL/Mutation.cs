@@ -1,9 +1,10 @@
-﻿
+using HotChocolate.Authorization;
 using Catalog.GraphQL.Inputs;
 using Catalog.Services;
 
 namespace Catalog.GraphQL;
 
+[Authorize(Policy = "AdminOnly")]
 public class Mutation
 {
     // Original mutation: still works

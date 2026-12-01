@@ -1,4 +1,5 @@
-﻿
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,15 @@ public class CustomWebApplicationFactory
         IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = "TestAdmin";
+                options.DefaultChallengeScheme = "TestAdmin";
+                options.DefaultForbidScheme = "TestAdmin";
+            }).AddScheme<AuthenticationSchemeOptions, TestAdminHandler>("TestAdmin", _ => { });
+        });
 
         builder.ConfigureServices(services =>
         {

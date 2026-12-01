@@ -1,11 +1,11 @@
-﻿{
+{
   "id": "1c8e4eea-281a-47df-acb8-fb379e038798",
   "realm": "Library",
   "notBefore": 0,
   "defaultSignatureAlgorithm": "RS256",
   "revokeRefreshToken": false,
   "refreshTokenMaxReuse": 0,
-  "accessTokenLifespan": 1800,
+  "accessTokenLifespan": 300,
   "accessTokenLifespanForImplicitFlow": 900,
   "ssoSessionIdleTimeout": 1800,
   "ssoSessionMaxLifespan": 36000,
@@ -55,9 +55,7 @@
         "composite": false,
         "clientRole": false,
         "containerId": "1c8e4eea-281a-47df-acb8-fb379e038798",
-        "attributes": {
-
-        }
+        "attributes": {}
       },
       {
         "id": "fd5c8e30-116c-473b-ae78-b6419a699723",
@@ -79,9 +77,7 @@
         },
         "clientRole": false,
         "containerId": "1c8e4eea-281a-47df-acb8-fb379e038798",
-        "attributes": {
-
-        }
+        "attributes": {}
       },
       {
         "id": "e8e9ae97-6f10-4b1e-88cb-a3f9a80d1670",
@@ -90,9 +86,7 @@
         "composite": false,
         "clientRole": false,
         "containerId": "1c8e4eea-281a-47df-acb8-fb379e038798",
-        "attributes": {
-
-        }
+        "attributes": {}
       },
       {
         "id": "b3db2f8d-5a2a-4aba-a385-ebcf65bcce7e",
@@ -101,9 +95,7 @@
         "composite": false,
         "clientRole": false,
         "containerId": "1c8e4eea-281a-47df-acb8-fb379e038798",
-        "attributes": {
-
-        }
+        "attributes": {}
       },
       {
         "id": "c0c86d59-0d4d-4ad1-81e0-4417f9520ab9",
@@ -112,9 +104,7 @@
         "composite": false,
         "clientRole": false,
         "containerId": "1c8e4eea-281a-47df-acb8-fb379e038798",
-        "attributes": {
-
-        }
+        "attributes": {}
       }
     ],
     "client": {
@@ -126,9 +116,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "bac01b5c-ffb8-4ba5-beaf-64acf78c1783",
@@ -137,9 +125,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "5a094448-1e66-4e97-8f76-9761982c5a7b",
@@ -148,9 +134,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "3cbce5a0-7cd2-41cc-8a62-6996fadb8b0f",
@@ -167,9 +151,7 @@
           },
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "21ea0250-5913-4f0f-a4ff-b79ed0a99e81",
@@ -178,9 +160,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "10edade4-f1a6-422e-963a-688ccb95e0f9",
@@ -189,9 +169,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "10d88cc4-9ea3-45f5-ae5e-7388b59aebae",
@@ -200,9 +178,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "91d52960-ea6f-48ec-98f1-251fe2e05b5c",
@@ -238,9 +214,7 @@
           },
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "bb9bf0c6-0b63-4ef0-9a1e-5ea643f85d3d",
@@ -249,9 +223,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "055367b4-4926-4a4c-aa44-59b26b20e94d",
@@ -260,9 +232,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "e35a991c-21a5-4dbd-80e2-c2191e142b19",
@@ -278,9 +248,7 @@
           },
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "5217a103-c4eb-4c8a-898b-b57f23df81e0",
@@ -289,9 +257,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "5c9baa4b-025c-4d35-a004-94e6da93e66f",
@@ -300,9 +266,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "ea7599ee-ef26-4e95-a36f-5b03de600ffd",
@@ -318,9 +282,7 @@
           },
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "f2d91958-43ef-4544-9434-5d85aa181e01",
@@ -329,9 +291,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "ed1b46de-4fb2-4f1a-98df-0296d8453f99",
@@ -340,9 +300,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "c454fdbf-98fe-49b9-8048-a42e71b10422",
@@ -351,9 +309,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "506ab0fb-4dc2-411c-808b-403d4b2253f9",
@@ -362,9 +318,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "ae137cd4-6541-4b6f-b7fe-e07dbdf332fa",
@@ -373,9 +327,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "6f82fdab-1015-4939-a45b-129215323ea7",
@@ -384,9 +336,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "24c7fd16-67e4-48d7-9c07-cbf7d78de2fe",
@@ -395,9 +345,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "71fcf8fe-6e51-479d-8b21-7a3702d6c70f",
@@ -406,26 +354,14 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b55a7a4c-7556-4d71-bd9d-5269cb9b7681",
-          "attributes": {
-
-          }
+          "attributes": {}
         }
       ],
-      "userservice-backend": [
-
-      ],
-      "security-admin-console": [
-
-      ],
-      "library-userservice": [
-
-      ],
-      "admin-cli": [
-
-      ],
-      "account-console": [
-
-      ],
+      "userservice-backend": [],
+      "security-admin-console": [],
+      "library-userservice": [],
+      "admin-cli": [],
+      "account-console": [],
       "broker": [
         {
           "id": "dbeb4d65-7dad-41e2-ba28-c78623d57216",
@@ -434,9 +370,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b084643e-c765-4b85-a76a-612316f899b5",
-          "attributes": {
-
-          }
+          "attributes": {}
         }
       ],
       "account": [
@@ -447,9 +381,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b910703b-d0c3-4c37-8019-b42feae0473e",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "689ca9c7-149b-4401-9b6f-acc497e27a38",
@@ -458,9 +390,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b910703b-d0c3-4c37-8019-b42feae0473e",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "adef5aec-3134-4a7f-b1c4-ab793f9ee522",
@@ -469,9 +399,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b910703b-d0c3-4c37-8019-b42feae0473e",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "9ae9351e-6e86-4460-ad1a-d584f20b6369",
@@ -480,9 +408,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b910703b-d0c3-4c37-8019-b42feae0473e",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "076fcf28-1118-4b0d-a7d2-513f8ee6f263",
@@ -491,9 +417,7 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b910703b-d0c3-4c37-8019-b42feae0473e",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "91126eb5-028c-4e55-b6a1-2eaa0e0ceb5a",
@@ -509,9 +433,7 @@
           },
           "clientRole": true,
           "containerId": "b910703b-d0c3-4c37-8019-b42feae0473e",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "111c9dc5-e923-4159-847b-a49e59b65a50",
@@ -527,9 +449,7 @@
           },
           "clientRole": true,
           "containerId": "b910703b-d0c3-4c37-8019-b42feae0473e",
-          "attributes": {
-
-          }
+          "attributes": {}
         },
         {
           "id": "689c3843-7758-417b-8f54-5afcc5a4cbb8",
@@ -538,16 +458,12 @@
           "composite": false,
           "clientRole": true,
           "containerId": "b910703b-d0c3-4c37-8019-b42feae0473e",
-          "attributes": {
-
-          }
+          "attributes": {}
         }
       ]
     }
   },
-  "groups": [
-
-  ],
+  "groups": [],
   "defaultRole": {
     "id": "fd5c8e30-116c-473b-ae78-b6419a699723",
     "name": "default-roles-library",
@@ -571,9 +487,7 @@
     "totpAppGoogleName",
     "totpAppMicrosoftAuthenticatorName"
   ],
-  "localizationTexts": {
-
-  },
+  "localizationTexts": {},
   "webAuthnPolicyRpEntityName": "keycloak",
   "webAuthnPolicySignatureAlgorithms": [
     "ES256",
@@ -587,12 +501,8 @@
   "webAuthnPolicyUserVerificationRequirement": "not specified",
   "webAuthnPolicyCreateTimeout": 0,
   "webAuthnPolicyAvoidSameAuthenticatorRegister": false,
-  "webAuthnPolicyAcceptableAaguids": [
-
-  ],
-  "webAuthnPolicyExtraOrigins": [
-
-  ],
+  "webAuthnPolicyAcceptableAaguids": [],
+  "webAuthnPolicyExtraOrigins": [],
   "webAuthnPolicyPasswordlessRpEntityName": "keycloak",
   "webAuthnPolicyPasswordlessSignatureAlgorithms": [
     "ES256",
@@ -606,12 +516,8 @@
   "webAuthnPolicyPasswordlessUserVerificationRequirement": "required",
   "webAuthnPolicyPasswordlessCreateTimeout": 0,
   "webAuthnPolicyPasswordlessAvoidSameAuthenticatorRegister": false,
-  "webAuthnPolicyPasswordlessAcceptableAaguids": [
-
-  ],
-  "webAuthnPolicyPasswordlessExtraOrigins": [
-
-  ],
+  "webAuthnPolicyPasswordlessAcceptableAaguids": [],
+  "webAuthnPolicyPasswordlessExtraOrigins": [],
   "scopeMappings": [
     {
       "clientScope": "offline_access",
@@ -637,7 +543,10 @@
       "enabled": true,
       "serviceAccountClientId": "userservice-backend",
       "clientRoles": {
-        "realm-management": [ "view-users", "manage-users" ]
+        "realm-management": [
+          "view-users",
+          "manage-users"
+        ]
       }
     }
   ],
@@ -655,9 +564,7 @@
       "redirectUris": [
         "/realms/Library/account/*"
       ],
-      "webOrigins": [
-
-      ],
+      "webOrigins": [],
       "notBefore": 0,
       "bearerOnly": false,
       "consentRequired": false,
@@ -672,9 +579,7 @@
         "realm_client": "false",
         "post.logout.redirect.uris": "+"
       },
-      "authenticationFlowBindingOverrides": {
-
-      },
+      "authenticationFlowBindingOverrides": {},
       "fullScopeAllowed": false,
       "nodeReRegistrationTimeout": 0,
       "defaultClientScopes": [
@@ -706,9 +611,7 @@
       "redirectUris": [
         "/realms/Library/account/*"
       ],
-      "webOrigins": [
-
-      ],
+      "webOrigins": [],
       "notBefore": 0,
       "bearerOnly": false,
       "consentRequired": false,
@@ -724,9 +627,7 @@
         "post.logout.redirect.uris": "+",
         "pkce.code.challenge.method": "S256"
       },
-      "authenticationFlowBindingOverrides": {
-
-      },
+      "authenticationFlowBindingOverrides": {},
       "fullScopeAllowed": false,
       "nodeReRegistrationTimeout": 0,
       "protocolMappers": [
@@ -736,9 +637,7 @@
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-resolve-mapper",
           "consentRequired": false,
-          "config": {
-
-          }
+          "config": {}
         }
       ],
       "defaultClientScopes": [
@@ -765,12 +664,8 @@
       "enabled": true,
       "alwaysDisplayInConsole": false,
       "clientAuthenticatorType": "client-secret",
-      "redirectUris": [
-
-      ],
-      "webOrigins": [
-
-      ],
+      "redirectUris": [],
+      "webOrigins": [],
       "notBefore": 0,
       "bearerOnly": false,
       "consentRequired": false,
@@ -785,9 +680,7 @@
         "realm_client": "false",
         "client.use.lightweight.access.token.enabled": "true"
       },
-      "authenticationFlowBindingOverrides": {
-
-      },
+      "authenticationFlowBindingOverrides": {},
       "fullScopeAllowed": true,
       "nodeReRegistrationTimeout": 0,
       "defaultClientScopes": [
@@ -814,12 +707,8 @@
       "enabled": true,
       "alwaysDisplayInConsole": false,
       "clientAuthenticatorType": "client-secret",
-      "redirectUris": [
-
-      ],
-      "webOrigins": [
-
-      ],
+      "redirectUris": [],
+      "webOrigins": [],
       "notBefore": 0,
       "bearerOnly": true,
       "consentRequired": false,
@@ -833,9 +722,7 @@
       "attributes": {
         "realm_client": "true"
       },
-      "authenticationFlowBindingOverrides": {
-
-      },
+      "authenticationFlowBindingOverrides": {},
       "fullScopeAllowed": false,
       "nodeReRegistrationTimeout": 0,
       "defaultClientScopes": [
@@ -910,9 +797,7 @@
         "backchannel.logout.revoke.offline.tokens": "false",
         "dpop.bound.access.tokens": "false"
       },
-      "authenticationFlowBindingOverrides": {
-
-      },
+      "authenticationFlowBindingOverrides": {},
       "fullScopeAllowed": true,
       "nodeReRegistrationTimeout": -1,
       "protocolMappers": [
@@ -929,6 +814,34 @@
             "introspection.token.claim": "true",
             "access.token.claim": "true",
             "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "library-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "library-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "lightweight.claim": "false"
+          }
+        },
+        {
+          "name": "library-user-id-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "library_user_id",
+            "claim.name": "library_user_id",
+            "jsonType.label": "int",
+            "multivalued": "false",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "lightweight.claim": "false"
           }
         }
       ],
@@ -956,12 +869,8 @@
       "enabled": true,
       "alwaysDisplayInConsole": false,
       "clientAuthenticatorType": "client-secret",
-      "redirectUris": [
-
-      ],
-      "webOrigins": [
-
-      ],
+      "redirectUris": [],
+      "webOrigins": [],
       "notBefore": 0,
       "bearerOnly": true,
       "consentRequired": false,
@@ -975,9 +884,7 @@
       "attributes": {
         "realm_client": "true"
       },
-      "authenticationFlowBindingOverrides": {
-
-      },
+      "authenticationFlowBindingOverrides": {},
       "fullScopeAllowed": false,
       "nodeReRegistrationTimeout": 0,
       "defaultClientScopes": [
@@ -1028,9 +935,7 @@
         "post.logout.redirect.uris": "+",
         "pkce.code.challenge.method": "S256"
       },
-      "authenticationFlowBindingOverrides": {
-
-      },
+      "authenticationFlowBindingOverrides": {},
       "fullScopeAllowed": true,
       "nodeReRegistrationTimeout": 0,
       "protocolMappers": [
@@ -1107,9 +1012,7 @@
         "backchannel.logout.revoke.offline.tokens": "false",
         "dpop.bound.access.tokens": "false"
       },
-      "authenticationFlowBindingOverrides": {
-
-      },
+      "authenticationFlowBindingOverrides": {},
       "fullScopeAllowed": true,
       "nodeReRegistrationTimeout": -1,
       "defaultClientScopes": [
@@ -1127,6 +1030,66 @@
         "organization",
         "offline_access",
         "microprofile-jwt"
+      ]
+    },
+    {
+      "clientId": "library-frontend",
+      "name": "Library Frontend",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "library-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "library-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "lightweight.claim": "false"
+          }
+        },
+        {
+          "name": "library-user-id-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "library_user_id",
+            "claim.name": "library_user_id",
+            "jsonType.label": "int",
+            "multivalued": "false",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "lightweight.claim": "false"
+          }
+        }
       ]
     }
   ],
@@ -1449,9 +1412,7 @@
           "protocol": "saml",
           "protocolMapper": "saml-organization-membership-mapper",
           "consentRequired": false,
-          "config": {
-
-          }
+          "config": {}
         }
       ]
     },
@@ -1504,9 +1465,7 @@
       "name": "AuthnContextClassRef",
       "description": "AuthnContextClassRef Level of Authentiation",
       "protocol": "saml",
-      "attributes": {
-
-      },
+      "attributes": {},
       "protocolMappers": [
         {
           "id": "af878dc5-9f48-4617-b999-2a7054a24751",
@@ -1514,9 +1473,7 @@
           "protocol": "saml",
           "protocolMapper": "saml-authn-context-class-ref-mapper",
           "consentRequired": false,
-          "config": {
-
-          }
+          "config": {}
         }
       ]
     },
@@ -1856,19 +1813,15 @@
     "referrerPolicy": "no-referrer",
     "xRobotsTag": "none",
     "xFrameOptions": "SAMEORIGIN",
-    "contentSecurityPolicy": "frame-src \u0027self\u0027; frame-ancestors \u0027self\u0027; object-src \u0027none\u0027;",
+    "contentSecurityPolicy": "frame-src 'self'; frame-ancestors 'self'; object-src 'none';",
     "strictTransportSecurity": "max-age=31536000; includeSubDomains"
   },
-  "smtpServer": {
-
-  },
+  "smtpServer": {},
   "eventsEnabled": false,
   "eventsListeners": [
     "jboss-logging"
   ],
-  "enabledEventTypes": [
-
-  ],
+  "enabledEventTypes": [],
   "adminEventsEnabled": false,
   "adminEventsDetailsEnabled": false,
   "identityProviders": [
@@ -1884,14 +1837,10 @@
         "issuer": "https://accounts.google.com",
         "jwtAuthorizationGrantMaxAllowedAssertionExpiration": "3600"
       },
-      "types": [
-
-      ]
+      "types": []
     }
   ],
-  "identityProviderMappers": [
-
-  ],
+  "identityProviderMappers": [],
   "components": {
     "org.keycloak.services.clientregistration.policy.ClientRegistrationPolicy": [
       {
@@ -1899,9 +1848,7 @@
         "name": "Allowed Client Scopes",
         "providerId": "allowed-client-templates",
         "subType": "authenticated",
-        "subComponents": {
-
-        },
+        "subComponents": {},
         "config": {
           "allow-default-scopes": [
             "true"
@@ -1913,21 +1860,15 @@
         "name": "Allowed Registration Web Origins",
         "providerId": "registration-web-origins",
         "subType": "authenticated",
-        "subComponents": {
-
-        },
-        "config": {
-
-        }
+        "subComponents": {},
+        "config": {}
       },
       {
         "id": "d996a14b-0cde-451b-8a6c-2857f70552fa",
         "name": "Allowed Protocol Mapper Types",
         "providerId": "allowed-protocol-mappers",
         "subType": "authenticated",
-        "subComponents": {
-
-        },
+        "subComponents": {},
         "config": {
           "allowed-protocol-mapper-types": [
             "oidc-usermodel-property-mapper",
@@ -1946,9 +1887,7 @@
         "name": "Trusted Hosts",
         "providerId": "trusted-hosts",
         "subType": "anonymous",
-        "subComponents": {
-
-        },
+        "subComponents": {},
         "config": {
           "host-sending-registration-request-must-match": [
             "true"
@@ -1963,21 +1902,15 @@
         "name": "Full Scope Disabled",
         "providerId": "scope",
         "subType": "anonymous",
-        "subComponents": {
-
-        },
-        "config": {
-
-        }
+        "subComponents": {},
+        "config": {}
       },
       {
         "id": "3ce9f457-ba5d-481e-94d1-1da787ab0761",
         "name": "Allowed Protocol Mapper Types",
         "providerId": "allowed-protocol-mappers",
         "subType": "anonymous",
-        "subComponents": {
-
-        },
+        "subComponents": {},
         "config": {
           "allowed-protocol-mapper-types": [
             "oidc-address-mapper",
@@ -1996,21 +1929,15 @@
         "name": "Allowed Registration Web Origins",
         "providerId": "registration-web-origins",
         "subType": "anonymous",
-        "subComponents": {
-
-        },
-        "config": {
-
-        }
+        "subComponents": {},
+        "config": {}
       },
       {
         "id": "e70a0712-f0cc-426f-8843-1035da086e68",
         "name": "Max Clients Limit",
         "providerId": "max-clients",
         "subType": "anonymous",
-        "subComponents": {
-
-        },
+        "subComponents": {},
         "config": {
           "max-clients": [
             "200"
@@ -2022,21 +1949,15 @@
         "name": "Consent Required",
         "providerId": "consent-required",
         "subType": "anonymous",
-        "subComponents": {
-
-        },
-        "config": {
-
-        }
+        "subComponents": {},
+        "config": {}
       },
       {
         "id": "be389d56-55db-41b1-8936-d00aae8ac79d",
         "name": "Allowed Client Scopes",
         "providerId": "allowed-client-templates",
         "subType": "anonymous",
-        "subComponents": {
-
-        },
+        "subComponents": {},
         "config": {
           "allow-default-scopes": [
             "true"
@@ -2048,12 +1969,10 @@
       {
         "id": "baa8eb7f-0656-49da-a205-903fc5249b13",
         "providerId": "declarative-user-profile",
-        "subComponents": {
-
-        },
+        "subComponents": {},
         "config": {
           "kc.user.profile.config": [
-            "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"cpr\",\"displayName\":\"CPR number\",\"validations\":{\"pattern\":{\"pattern\":\"^[0-9]{6}-?[0-9]{4}$\",\"error-message\":\"\"}},\"annotations\":{},\"required\":{\"roles\":[\"admin\",\"user\"]},\"permissions\":{\"view\":[],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"tlf\",\"displayName\":\"Phone number\",\"validations\":{\"pattern\":{\"pattern\":\"^[0-9]{8}$\",\"error-message\":\"\"}},\"annotations\":{},\"required\":{\"roles\":[\"admin\",\"user\"]},\"permissions\":{\"view\":[],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false}],\"groups\":[{\"name\":\"user-metadata\",\"displayHeader\":\"User metadata\",\"displayDescription\":\"Attributes, which refer to user metadata\"}]}"
+            "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"cpr\",\"displayName\":\"CPR number\",\"validations\":{\"pattern\":{\"pattern\":\"^[0-9]{6}-?[0-9]{4}$\",\"error-message\":\"\"}},\"annotations\":{},\"required\":{\"roles\":[\"admin\",\"user\"]},\"permissions\":{\"view\":[],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"tlf\",\"displayName\":\"Phone number\",\"validations\":{\"pattern\":{\"pattern\":\"^[0-9]{8}$\",\"error-message\":\"\"}},\"annotations\":{},\"required\":{\"roles\":[\"admin\",\"user\"]},\"permissions\":{\"view\":[],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"library_user_id\",\"displayName\":\"Library User ID\",\"validations\":{\"pattern\":{\"pattern\":\"^[1-9][0-9]{0,9}$\"}},\"permissions\":{\"view\":[\"admin\"],\"edit\":[\"admin\"]},\"multivalued\":false}],\"groups\":[{\"name\":\"user-metadata\",\"displayHeader\":\"User metadata\",\"displayDescription\":\"Attributes, which refer to user metadata\"}]}"
           ]
         }
       }
@@ -2762,9 +2681,7 @@
       "enabled": false,
       "defaultAction": false,
       "priority": 20,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "UPDATE_PROFILE",
@@ -2773,9 +2690,7 @@
       "enabled": true,
       "defaultAction": false,
       "priority": 40,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "VERIFY_EMAIL",
@@ -2784,9 +2699,7 @@
       "enabled": true,
       "defaultAction": false,
       "priority": 50,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "CONFIGURE_TOTP",
@@ -2795,9 +2708,7 @@
       "enabled": true,
       "defaultAction": false,
       "priority": 54,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "UPDATE_PASSWORD",
@@ -2806,9 +2717,7 @@
       "enabled": true,
       "defaultAction": false,
       "priority": 57,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "delete_account",
@@ -2817,9 +2726,7 @@
       "enabled": false,
       "defaultAction": false,
       "priority": 60,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "UPDATE_EMAIL",
@@ -2828,9 +2735,7 @@
       "enabled": false,
       "defaultAction": false,
       "priority": 70,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "webauthn-register",
@@ -2839,9 +2744,7 @@
       "enabled": true,
       "defaultAction": false,
       "priority": 80,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "webauthn-register-passwordless",
@@ -2850,9 +2753,7 @@
       "enabled": true,
       "defaultAction": false,
       "priority": 90,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "VERIFY_PROFILE",
@@ -2861,9 +2762,7 @@
       "enabled": true,
       "defaultAction": false,
       "priority": 100,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "delete_credential",
@@ -2872,9 +2771,7 @@
       "enabled": true,
       "defaultAction": false,
       "priority": 110,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "idp_link",
@@ -2883,9 +2780,7 @@
       "enabled": true,
       "defaultAction": false,
       "priority": 120,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "CONFIGURE_RECOVERY_AUTHN_CODES",
@@ -2894,9 +2789,7 @@
       "enabled": true,
       "defaultAction": false,
       "priority": 130,
-      "config": {
-
-      }
+      "config": {}
     },
     {
       "alias": "update_user_locale",
@@ -2905,9 +2798,7 @@
       "enabled": true,
       "defaultAction": false,
       "priority": 1000,
-      "config": {
-
-      }
+      "config": {}
     }
   ],
   "browserFlow": "browser",
@@ -2939,13 +2830,9 @@
   "adminPermissionsEnabled": false,
   "scimApiEnabled": false,
   "clientProfiles": {
-    "profiles": [
-
-    ]
+    "profiles": []
   },
   "clientPolicies": {
-    "policies": [
-
-    ]
+    "policies": []
   }
 }

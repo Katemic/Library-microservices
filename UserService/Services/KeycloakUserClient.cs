@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Headers;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -221,5 +221,78 @@ namespace UserService.Services
             // Throw an exception if Keycloak rejects the update.
             updateResponse.EnsureSuccessStatusCode();
         }
+
+        // UserService is the only application that provisions this claim.
+        public async Task SetLibraryUserIdAsync(string keycloakSubject, int libraryUserId)
+        {
+            if (string.IsNullOrWhiteSpace(keycloakSubject) || libraryUserId <= 0)
+                throw new ArgumentException("A valid subject and library ID are required.");
+
+            var (baseUrl, realm, accessToken) = await GetBackendAccessTokenAsync();
+            var userUrl = $"{baseUrl}/admin/realms/{Uri.EscapeDataString(realm)}/users/" +
+                Uri.EscapeDataString(keycloakSubject);
+
+            using var getRequest = new HttpRequestMessage(HttpMethod.Get, userUrl);
+            getRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            using var getResponse = await _httpClient.SendAsync(getRequest);
+            getResponse.EnsureSuccessStatusCode();
+
+            var existing = JsonNode.Parse(await getResponse.Content.ReadAsStringAsync())?.AsObject()
+                ?? throw new InvalidOperationException("Keycloak user information is missing.");
+            var attributes = existing["attributes"]?.DeepClone() as JsonObject ?? new JsonObject();
+            var value = libraryUserId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+            // Never silently reassign an identity after a database reset or bad mapping.
+            if (attributes["library_user_id"] is JsonNode current)
+            {
+                if (current is JsonArray values && values.Count == 1 &&
+                    values[0]?.GetValue<string>() == value)
+                    return;
+                throw new LibraryIdMappingConflictException();
+            }
+
+            attributes["library_user_id"] = new JsonArray(JsonValue.Create(value));
+            var update = new JsonObject
+            {
+                ["username"] = existing["username"]?.DeepClone(),
+                ["firstName"] = existing["firstName"]?.DeepClone(),
+                ["lastName"] = existing["lastName"]?.DeepClone(),
+                ["email"] = existing["email"]?.DeepClone(),
+                ["attributes"] = attributes
+            };
+            using var putRequest = new HttpRequestMessage(HttpMethod.Put, userUrl);
+            putRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            putRequest.Content = JsonContent.Create(update);
+            using var putResponse = await _httpClient.SendAsync(putRequest);
+            putResponse.EnsureSuccessStatusCode();
+        }
+
+        // Prevent new tokens and terminate the user's sessions before local soft delete.
+        public async Task DisableUserAsync(string keycloakSubject)
+        {
+            var (baseUrl, realm, accessToken) = await GetBackendAccessTokenAsync();
+            var userUrl = $"{baseUrl}/admin/realms/{Uri.EscapeDataString(realm)}/users/" +
+                Uri.EscapeDataString(keycloakSubject);
+
+            using var disable = new HttpRequestMessage(HttpMethod.Put, userUrl);
+            disable.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            disable.Content = JsonContent.Create(new { enabled = false });
+            using var disabled = await _httpClient.SendAsync(disable);
+            disabled.EnsureSuccessStatusCode();
+
+            using var logout = new HttpRequestMessage(HttpMethod.Post, userUrl + "/logout");
+            logout.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+            using var loggedOut = await _httpClient.SendAsync(logout);
+            loggedOut.EnsureSuccessStatusCode();
+        }
+    }
+}
+
+namespace UserService.Services
+{
+    public sealed class LibraryIdMappingConflictException : Exception
+    {
+        public LibraryIdMappingConflictException()
+            : base("The stored Keycloak library ID does not match the database.") { }
     }
 }

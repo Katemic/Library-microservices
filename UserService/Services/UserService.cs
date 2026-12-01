@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using UserService.Data;
 using UserService.Models;
 using UserService.Messaging;
@@ -126,6 +126,9 @@ namespace UserService.Services
 
             if (existingUser != null)
             {
+                if (!existingUser.IsActive)
+                    return (existingUser, false);
+
                 bool changed = false;
 
                 // Fill CPR only if missing.
@@ -481,8 +484,12 @@ namespace UserService.Services
             if (user == null)
                 return false;
 
-            user.IsActive = false;
+            // Keycloak first: do not report a successful deactivation while
+            // new access tokens can still be issued for the linked user.
+            if (!string.IsNullOrWhiteSpace(user.KeycloakSubject))
+                await _keycloakUserClient.DisableUserAsync(user.KeycloakSubject);
 
+            user.IsActive = false;
             await _context.SaveChangesAsync();
 
             return true;

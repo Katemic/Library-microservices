@@ -20,6 +20,16 @@ public sealed class LoanReservationInventoryTests
     }
 
     [TestMethod]
+    public async Task AnonymousRequests_AreRejectedByBothServices()
+    {
+        using var anonymous = new HttpClient();
+        using var loan = await anonymous.GetAsync(new Uri(LoanApi, "api/loans"));
+        using var reservation = await anonymous.GetAsync(new Uri(ReservationApi, "api/v1/reservations"));
+        Assert.AreEqual(HttpStatusCode.Unauthorized, loan.StatusCode);
+        Assert.AreEqual(HttpStatusCode.Unauthorized, reservation.StatusCode);
+    }
+
+    [TestMethod]
     public async Task CreatingLoan_MarksCopyUnavailableInReservation()
     {
         // Arrange: an item both services know, with one copy in Loan.

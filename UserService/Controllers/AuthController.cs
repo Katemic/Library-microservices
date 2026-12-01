@@ -1,4 +1,4 @@
-﻿
+using Library.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +24,7 @@ namespace UserService.Controllers
         }
 
         // Return the identity from a validated Keycloak JWT.
-        [Authorize]
+        [Authorize(Policy = "LibraryUser")]
         [HttpGet("me")]
         public IActionResult GetCurrentUser()
         {
@@ -36,6 +36,8 @@ namespace UserService.Controllers
             return Ok(new
             {
                 UserId = userId,
+                LibraryUserId = User.GetLibraryUserId(),
+                IsAdmin = User.IsInRole("admin"),
                 Username = username,
                 Email = email,
                 Authenticated = User.Identity?.IsAuthenticated
@@ -44,7 +46,7 @@ namespace UserService.Controllers
 
         // Create or retrieve the authenticated user's library profile.
         // The Keycloak subject is always read from the validated JWT.
-        [Authorize]
+        [Authorize(Policy = "LibraryUser")]
         [HttpPost("profile")]
         public async Task<IActionResult> CreateOrGetProfile()
         {
@@ -74,14 +76,15 @@ namespace UserService.Controllers
                 User.FindFirstValue("family_name")
                 ?? string.Empty;
 
-            // Retrieve CPR and phone number separately from Keycloak.
-            // Sensitive attributes are not included in the JWT.
-            var attributes =
-                await _keycloakUserClient.GetUserAttributesAsync(
-                    keycloakSubject);
-
             try
             {
+                var existing = await _userService.GetUserByKeycloakSubjectAsync(keycloakSubject);
+                if (existing != null && !existing.IsActive)
+                    return Forbid();
+
+                // Keep sensitive attributes out of the token.
+                var attributes = await _keycloakUserClient.GetUserAttributesAsync(keycloakSubject);
+
                 // Create or retrieve the library profile in MySQL.
                 var result =
                     await _userService.GetOrCreateKeycloakUserAsync(
@@ -91,6 +94,13 @@ namespace UserService.Controllers
                         email,
                         attributes.CPR,
                         attributes.TLF);
+
+                if (!result.User.IsActive)
+                    return Forbid();
+
+                // The profile and outbox have already committed in MySQL.
+                // This is safe to retry if Keycloak was temporarily unavailable.
+                await _keycloakUserClient.SetLibraryUserIdAsync(keycloakSubject, result.User.Id);
 
                 // Do not expose CPR in the API response.
                 return Ok(new
@@ -102,8 +112,21 @@ namespace UserService.Controllers
                     result.User.Email,
                     result.User.TLF,
                     result.User.IsActive,
-                    Created = result.Created
+                    Created = result.Created,
+                    RefreshRequired = User.GetLibraryUserId() != result.User.Id
                 });
+            }
+            catch (LibraryIdMappingConflictException)
+            {
+                return Conflict(new { Message = "Library identity mapping needs administrator review." });
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(503, new { Message = "Identity provisioning is unavailable. Retry profile initialization." });
+            }
+            catch (TaskCanceledException) when (!HttpContext.RequestAborted.IsCancellationRequested)
+            {
+                return StatusCode(503, new { Message = "Identity provisioning timed out. Retry profile initialization." });
             }
             catch (DbUpdateException ex)
                 when (ex.InnerException is MySqlException mysqlEx

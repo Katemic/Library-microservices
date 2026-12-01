@@ -1,4 +1,5 @@
-﻿using Loan.Data;
+using Microsoft.AspNetCore.Authorization;
+using Loan.Data;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Loan.Controllers
 {
     [Route("api/[controller]")]
+    [Authorize(Policy = "AdminOnly")]
     [ApiController]
     public class CatalogItemsController(
     LoanDbContext db) : ControllerBase

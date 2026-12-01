@@ -1,0 +1,22 @@
+# Only used with the isolated Loan/Reservation system test project.
+services:
+  system-test-keycloak:
+    image: quay.io/keycloak/keycloak:26.8.1
+    command:
+      - start-dev
+      - --hostname=http://localhost:18086
+      - --import-realm
+    environment:
+      SYSTEM_TEST_CLIENT_SECRET: ${SYSTEM_TEST_CLIENT_SECRET}
+    ports:
+      - "127.0.0.1:18086:8080"
+    volumes:
+      - ./LoanReservationSystemTest/Library-system-test-realm.json:/opt/keycloak/data/import/LibrarySystemTest-realm.json:ro
+  loan-api:
+    environment:
+      Keycloak__Authority: "http://localhost:18086/realms/LibrarySystemTest"
+      Keycloak__InternalBaseUrl: "http://system-test-keycloak:8080"
+  reservation-api:
+    environment:
+      Keycloak__Authority: "http://localhost:18086/realms/LibrarySystemTest"
+      Keycloak__InternalBaseUrl: "http://system-test-keycloak:8080"

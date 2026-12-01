@@ -10,6 +10,7 @@ on:
       - 'ReservationAPIMicroservice/**'
       - 'LoanReservationSystemTest/**'
       - 'compose.integration.yaml'
+      - 'compose.system-auth.yaml'
       - '.github/workflows/system-ci.yml'
 
   pull_request:
@@ -18,6 +19,7 @@ on:
       - 'ReservationAPIMicroservice/**'
       - 'LoanReservationSystemTest/**'
       - 'compose.integration.yaml'
+      - 'compose.system-auth.yaml'
       - '.github/workflows/system-ci.yml'
 
   workflow_dispatch:
@@ -28,7 +30,7 @@ permissions:
 
 env:
   ENV_FILE: LoanReservationSystemTest/system-test.env
-  COMPOSE: docker compose -f compose.integration.yaml --env-file LoanReservationSystemTest/system-test.env -p loan-reservation-systemtest
+  COMPOSE: docker compose -f compose.integration.yaml -f compose.system-auth.yaml --env-file LoanReservationSystemTest/system-test.env -p loan-reservation-systemtest
 
 jobs:
   loan-reservation-tests:
@@ -54,7 +56,8 @@ jobs:
             LOAN_ROOT_PASSWORD \
             LOAN_DB_PASSWORD \
             RESERVATION_ROOT_PASSWORD \
-            RESERVATION_DB_PASSWORD
+            RESERVATION_DB_PASSWORD \
+            SYSTEM_TEST_CLIENT_SECRET
           do
             value=$(openssl rand -hex 16)
 
@@ -63,7 +66,7 @@ jobs:
           done
 
       - name: Start dependent services
-        run: $COMPOSE up -d --build loan-api reservation-api
+        run: $COMPOSE up -d --build system-test-keycloak loan-api reservation-api
 
       - name: Restore dependencies
         run: >
@@ -97,6 +100,7 @@ jobs:
           loan-flyway
           reservation-flyway
           rabbitmq
+          system-test-keycloak
 
       - name: Upload test results
         if: always()

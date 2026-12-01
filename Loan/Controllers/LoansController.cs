@@ -1,3 +1,5 @@
+using Library.Security;
+using Microsoft.AspNetCore.Authorization;
 using Loan.Data;
 using Loan.Messaging;
 using Loan.Models;
@@ -9,6 +11,7 @@ namespace Loan.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Policy = "LibraryMember")]
 public class LoansController(
     LoanDbContext dbContext,
     IRabbitMqPublisher publisher,
@@ -17,8 +20,14 @@ public class LoansController(
     [HttpGet]
     public async Task<ActionResult<List<Loan.Models.Loan>>> GetAll(CancellationToken cancellationToken)
     {
-        return await dbContext.Loans
-            .AsNoTracking()
+        var query = dbContext.Loans.AsNoTracking();
+        if (!User.IsInRole("admin"))
+        {
+            var userId = User.GetLibraryUserId();
+            if (userId == null) return Forbid();
+            query = query.Where(loan => loan.LoanerId == userId.Value);
+        }
+        return await query
             .OrderByDescending(loan => loan.LoanedAtUtc)
             .ToListAsync(cancellationToken);
     }
@@ -28,6 +37,13 @@ public class LoansController(
         CreateLoanRequest request,
         CancellationToken cancellationToken)
     {
+        if (!User.IsInRole("admin"))
+        {
+            var userId = User.GetLibraryUserId();
+            if (userId == null || request.LoanerId != userId.Value)
+                return Forbid();
+        }
+
         // Prefer the name Catalog sent us; fall back to the request.
         var itemName = await dbContext.ItemSnapshots
             .Where(item => item.Id == request.ItemId)
@@ -148,8 +164,14 @@ public class LoansController(
         int id,
         CancellationToken cancellationToken)
     {
-        var loan = await dbContext.Loans
-            .SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+        var query = dbContext.Loans.AsQueryable();
+        if (!User.IsInRole("admin"))
+        {
+            var userId = User.GetLibraryUserId();
+            if (userId == null) return Forbid();
+            query = query.Where(loan => loan.LoanerId == userId.Value);
+        }
+        var loan = await query.SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
 
         if (loan is null)
         {

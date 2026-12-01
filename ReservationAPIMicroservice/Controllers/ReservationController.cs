@@ -1,4 +1,5 @@
-﻿
+using Library.Security;
+using Microsoft.AspNetCore.Authorization;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,7 @@ namespace ReservationAPIMicroservice.Controllers;
 [ApiController]
 [ApiVersion(1.0)]
 [Route("api/v{version:apiVersion}/[controller]")]
+[Authorize(Policy = "LibraryMember")]
 public class ReservationsController : ControllerBase
 {
     private readonly IReservationService _reservationService;
@@ -30,7 +32,11 @@ public class ReservationsController : ControllerBase
         GetReservations()
     {
        
-        var reservations = await _reservationService.GetAllReservationsAsync();
+        var ownerId = User.IsInRole("admin") ? null : User.GetLibraryUserId();
+        if (!User.IsInRole("admin") && ownerId == null)
+            return Forbid();
+
+        var reservations = await _reservationService.GetAllReservationsAsync(ownerId);
         if(reservations == null || !reservations.Any())
         {
             return NotFound();
@@ -43,8 +49,11 @@ public class ReservationsController : ControllerBase
     public async Task<ActionResult<ReservationResponseDto>>
         GetReservation(int id)
     {
-        var reservation =
-        await _reservationService.GetReservationById(id);
+        var ownerId = User.IsInRole("admin") ? null : User.GetLibraryUserId();
+        if (!User.IsInRole("admin") && ownerId == null)
+            return Forbid();
+
+        var reservation = await _reservationService.GetReservationById(id, ownerId);
 
         if (reservation == null)
             return NotFound();
@@ -57,15 +66,25 @@ public class ReservationsController : ControllerBase
     public async Task<ActionResult<ReservationResponseDto>>
         CreateReservation(ReservationCreateDto dto)
     {
+        if (dto.UserId <= 0)
+            return BadRequest("User ID must be positive.");
+        if (!User.IsInRole("admin"))
+        {
+            var userId = User.GetLibraryUserId();
+            if (userId == null || dto.UserId != userId.Value)
+                return Forbid();
+        }
         var result = await _reservationService.CreateReservationAsync(dto);
+
+        if (result == null)
+            return Problem("Reservation creation failed.");
 
         if (!result.Success)
         {
-            if (result.ErrorMessage!.Contains("does not exist"))
+            if (result.ErrorMessage?.Contains("does not exist") == true)
                 return NotFound(result.ErrorMessage);
 
-            if (result.ErrorMessage!.Contains("already have a reservation"))
-                return BadRequest(result.ErrorMessage);
+            return BadRequest(result.ErrorMessage);
         }
 
         return CreatedAtAction(
@@ -78,7 +97,11 @@ public class ReservationsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteReservation(int id)
     {
-        var deletion = await _reservationService.DeleteReservationAsync(id);
+        var ownerId = User.IsInRole("admin") ? null : User.GetLibraryUserId();
+        if (!User.IsInRole("admin") && ownerId == null)
+            return Forbid();
+
+        var deletion = await _reservationService.DeleteReservationAsync(id, ownerId);
 
         if(deletion == null)
             return NotFound();

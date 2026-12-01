@@ -1,4 +1,5 @@
-
+using Microsoft.OpenApi.Models;
+using Library.Security;
 using Neo4j.Driver;
 using Recommendation.Consumers;
 using Recommendation.Persistence;
@@ -6,6 +7,9 @@ using Recommendation.Services;
 using Asp.Versioning;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddLibraryAuthentication(builder.Configuration, builder.Environment);
+builder.Services.AddDirectFrontendCors();
 
 builder.Services
     .AddApiVersioning(options =>
@@ -78,7 +82,44 @@ builder.Services.AddHttpClient<OllamaClient>(client =>
 
 builder.Services.AddScoped<RecommendationService>();
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Paste a Keycloak access token."
+    });
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecurityScheme
+        {
+            Reference = new OpenApiReference
+            {
+                Type = ReferenceType.SecurityScheme,
+                Id = "Bearer"
+            }
+        }] = Array.Empty<string>()
+    });
+});
+
 var app = builder.Build();
+
+app.UseRouting();
+if (app.Environment.IsDevelopment() &&
+    app.Configuration.GetValue<bool>("Frontend:EnableDirectCors"))
+    app.UseCors("DirectFrontend");
+app.UseAuthentication();
+app.UseAuthorization();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 
 var apiVersionSet = app.NewApiVersionSet()
     .HasApiVersion(new ApiVersion(1, 0))
@@ -126,9 +167,16 @@ v1.MapGet("/health/neo4j", async (IDriver driver) =>
 v1.MapGet("/recommendations/{loanerId:int}", async (
     int loanerId,
     int? count,
+    HttpContext httpContext,
     RecommendationService service,
     CancellationToken cancellationToken) =>
 {
+    if (!httpContext.User.IsInRole("admin"))
+    {
+        var userId = httpContext.User.GetLibraryUserId();
+        if (userId == null || userId.Value != loanerId)
+            return Results.Forbid();
+    }
     var take = Math.Clamp(count ?? 5, 1, 20);
 
     return Results.Ok(
@@ -136,6 +184,6 @@ v1.MapGet("/recommendations/{loanerId:int}", async (
             loanerId,
             take,
             cancellationToken));
-});
+}).RequireAuthorization("LibraryMember");
 
 app.Run();

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -26,7 +26,7 @@ namespace UserService.SecurityTests;
 public class SecurityTests
 {
     private const string Issuer = "http://localhost:8081/realms/Library";
-    private const string Audience = "library-userservice";
+    private const string Audience = "library-api";
 
     private readonly SymmetricSecurityKey _key =
         new(RandomNumberGenerator.GetBytes(32));
@@ -88,7 +88,7 @@ public class SecurityTests
     }
 
     // Generate a JWT with the specified role and expiration.
-    private string CreateToken(string role, bool expired = false)
+    private string CreateToken(string role, bool expired = false, string? issuer = null, string? audience = null)
     {
         var claims = new[]
         {
@@ -99,8 +99,8 @@ public class SecurityTests
         };
 
         var token = new JwtSecurityToken(
-            issuer: Issuer,
-            audience: Audience,
+            issuer: issuer ?? Issuer,
+            audience: audience ?? Audience,
             claims: claims,
             expires: DateTime.UtcNow.AddMinutes(expired ? -10 : 5),
             signingCredentials: new SigningCredentials(
@@ -182,6 +182,20 @@ public class SecurityTests
 
         // Assert
         Assert.AreEqual(HttpStatusCode.OK, status);
+    }
+
+    [TestMethod]
+    public async Task WrongAudience_ShouldReturnUnauthorized()
+    {
+        var status = await GetUsersAsync(CreateToken("admin", audience: "another-api"));
+        Assert.AreEqual(HttpStatusCode.Unauthorized, status);
+    }
+
+    [TestMethod]
+    public async Task WrongIssuer_ShouldReturnUnauthorized()
+    {
+        var status = await GetUsersAsync(CreateToken("admin", issuer: "https://invalid.example"));
+        Assert.AreEqual(HttpStatusCode.Unauthorized, status);
     }
 
     [TestCleanup]

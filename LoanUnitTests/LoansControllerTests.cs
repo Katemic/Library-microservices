@@ -10,6 +10,45 @@ namespace LoanUnitTests;
 [TestClass]
 public sealed class LoansControllerTests
 {
+    [TestMethod]
+    public async Task User_CanOnlyReadOwnLoans()
+    {
+        using var fixture = new LoanTestFixture(role: "user", userId: 42);
+        await fixture.AddLoanAsync(itemId: 1, inventoryId: null, loanerId: 42);
+        await fixture.AddLoanAsync(itemId: 2, inventoryId: null, loanerId: 73);
+        var result = await fixture.Controller.GetAll(CancellationToken.None);
+        Assert.AreEqual(1, result.Value!.Count);
+        Assert.AreEqual(42, result.Value[0].LoanerId);
+    }
+
+    [TestMethod]
+    public async Task User_CannotCreateLoanForAnotherUser()
+    {
+        using var fixture = new LoanTestFixture(role: "user", userId: 42);
+        var result = await fixture.Controller.Create(
+            new CreateLoanRequest { ItemId = 1, LoanerId = 73 }, CancellationToken.None);
+        Assert.IsInstanceOfType<ForbidResult>(result.Result);
+        Assert.AreEqual(0, await fixture.Db.Loans.CountAsync());
+    }
+
+    [TestMethod]
+    public async Task User_CannotReturnAnotherUsersLoan()
+    {
+        using var fixture = new LoanTestFixture(role: "user", userId: 42);
+        var other = await fixture.AddLoanAsync(itemId: 1, inventoryId: null, loanerId: 73);
+        var result = await fixture.Controller.Return(other.Id, CancellationToken.None);
+        Assert.IsInstanceOfType<NotFoundResult>(result.Result);
+        Assert.IsNull((await fixture.Db.Loans.FindAsync(other.Id))!.ReturnedAtUtc);
+    }
+
+    [TestMethod]
+    public async Task User_WithoutLibraryId_IsForbidden()
+    {
+        using var fixture = new LoanTestFixture(role: "user");
+        var result = await fixture.Controller.GetAll(CancellationToken.None);
+        Assert.IsInstanceOfType<ForbidResult>(result.Result);
+    }
+
     // ------------------------------------------------------------------
     // GetAll
     // ------------------------------------------------------------------

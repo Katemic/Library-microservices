@@ -46,6 +46,24 @@ namespace ReservationAPIMicroserviceTests.Service
             _context.Dispose();
         }
 
+        [TestMethod]
+        public async Task OwnerFilter_PreventsReadingOrDeletingAnotherUsersReservation()
+        {
+            _context.Items.Add(new Item { Id = 5, Name = "Test item", IsDeleted = false });
+            _context.Reservations.AddRange(
+                new Reservation { Id = 1, UserId = 42, Item = 5, Status = "PENDING", QueueNumber = 1, ReservationTime = DateTime.UtcNow },
+                new Reservation { Id = 2, UserId = 73, Item = 5, Status = "PENDING", QueueNumber = 2, ReservationTime = DateTime.UtcNow });
+            await _context.SaveChangesAsync();
+
+            var own = await _reservationService.GetAllReservationsAsync(42);
+            Assert.AreEqual(1, own.Count);
+            Assert.AreEqual(42, own[0].UserId);
+            Assert.IsNull(await _reservationService.GetReservationById(2, 42));
+            Assert.IsNull(await _reservationService.DeleteReservationAsync(2, 42));
+            Assert.AreEqual(2, await _context.Reservations.CountAsync());
+            _publisherMock.VerifyNoOtherCalls();
+        }
+
         // =========================================
         // GET ALL RESERVATIONS
         // =========================================

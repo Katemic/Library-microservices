@@ -35,6 +35,12 @@ spec:
             secretKeyRef:
               name: library-secrets
               key: KEYCLOAK_BACKEND_CLIENT_SECRET
+        - name: GOOGLE_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: library-google-oauth
+              key: GOOGLE_CLIENT_SECRET
+              optional: true
         - name: KC_HOSTNAME
           value: http://localhost:30086
         ports:

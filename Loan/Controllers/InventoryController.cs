@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Loan.Data;
 using Loan.Messaging;
 using Loan.Models;
@@ -12,10 +13,12 @@ namespace Loan.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Policy = "AdminOnly")]
 public class InventoryController(
     LoanDbContext dbContext,
     IRabbitMqPublisher publisher) : ControllerBase
 {
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<List<Models.Inventory>>> GetAll(
         CancellationToken cancellationToken)
@@ -27,6 +30,7 @@ public class InventoryController(
             .ToListAsync(cancellationToken);
     }
 
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<Models.Inventory>> GetById(
         int id,
@@ -40,6 +44,7 @@ public class InventoryController(
     }
 
     /// <summary>All copies of one catalog item.</summary>
+    [AllowAnonymous]
     [HttpGet("item/{itemId:int}")]
     public async Task<ActionResult<List<Models.Inventory>>> GetByItem(
         int itemId,

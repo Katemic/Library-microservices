@@ -1,4 +1,4 @@
-﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ReservationAPIMicroservice.Data;
@@ -9,6 +9,7 @@ namespace ReservationAPIMicroservice.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Policy = "AdminOnly")]
 public class ItemsController : ControllerBase
 {
     private readonly ReservationDbContext _context;

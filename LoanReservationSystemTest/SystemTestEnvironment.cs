@@ -47,6 +47,7 @@ public static class SystemTestEnvironment
     public static async Task WaitUntilReadyAsync()
     {
         var timeout = TimeSpan.FromMinutes(3);
+        await AuthenticateAsync(timeout);
 
         await WaitForAsync(() => IsOkAsync(new Uri(LoanApi, "health")), timeout, "Loan API /health");
         await WaitForAsync(() => IsOkAsync(new Uri(ReservationApi, "health")), timeout, "Reservation API /health");
@@ -58,6 +59,29 @@ public static class SystemTestEnvironment
                 timeout,
                 $"RabbitMQ queue '{queue}'");
         }
+    }
+
+    private static async Task AuthenticateAsync(TimeSpan timeout)
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        var issuer = Setting("SYSTEM_TEST_AUTHORITY", "http://localhost:18086/realms/LibrarySystemTest");
+        var secret = Setting("SYSTEM_TEST_CLIENT_SECRET");
+        await WaitForAsync(async () =>
+        {
+            using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["grant_type"] = "client_credentials",
+                ["client_id"] = "system-test",
+                ["client_secret"] = secret
+            });
+            using var response = await client.PostAsync(issuer + "/protocol/openid-connect/token", form);
+            if (!response.IsSuccessStatusCode) return false;
+            var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+            var token = json.GetProperty("access_token").GetString();
+            if (string.IsNullOrWhiteSpace(token)) return false;
+            Http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            return true;
+        }, timeout, "Keycloak system test authentication");
     }
 
     /// <summary>
