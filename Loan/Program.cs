@@ -1,5 +1,7 @@
 using Microsoft.OpenApi.Models;
 using Library.Security;
+using System.Text.Json.Serialization;
+using Asp.Versioning;
 using Loan.Data;
 using Loan.Messaging;
 using Microsoft.EntityFrameworkCore;
@@ -26,11 +28,37 @@ builder.Services.Configure<Loan.Models.LoanOptions>(
 builder.Services.AddHostedService<CatalogItemConsumer>();
 builder.Services.AddHostedService<OverdueLoanWorker>();
 
-builder.Services.AddControllers();
+// Statuses are sent and shown as text ("Available"), like in Loan's events
+// and Reservation's API. Requests may still send the old numbers.
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// URL-segment versioning (/api/v1/...)
+builder.Services
+    .AddApiVersioning(options =>
+    {
+        options.DefaultApiVersion = new ApiVersion(1, 0);
+        options.AssumeDefaultVersionWhenUnspecified = true;
+        options.ReportApiVersions = true;
+        options.ApiVersionReader = new UrlSegmentApiVersionReader();
+    })
+    .AddMvc()
+    .AddApiExplorer(options =>
+    {
+        // Swagger shows /api/v1/... instead of /api/v{version}/...
+        options.GroupNameFormat = "'v'VVV";
+        options.SubstituteApiVersionInUrl = true;
+    });
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
+    // Use the XML comments (summaries and <example> values) in Swagger.
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "Loan.xml"));
+    // Lets enum properties (e.g. status) carry their own description and example.
+    options.UseAllOfToExtendReferenceSchemas();
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.Http,

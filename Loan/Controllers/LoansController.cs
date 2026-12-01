@@ -1,5 +1,6 @@
 using Library.Security;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
 using Loan.Data;
 using Loan.Messaging;
 using Loan.Models;
@@ -10,7 +11,8 @@ using Microsoft.Extensions.Options;
 namespace Loan.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion(1.0)]
+[Route("api/v{version:apiVersion}/[controller]")]
 [Authorize(Policy = "LibraryMember")]
 public class LoansController(
     LoanDbContext dbContext,
@@ -32,6 +34,45 @@ public class LoansController(
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>One loan, or 404 if it does not exist.</summary>
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<Loan.Models.Loan>> GetById(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        var query = dbContext.Loans.AsNoTracking();
+        if (!User.IsInRole("admin"))
+        {
+            var userId = User.GetLibraryUserId();
+            if (userId == null) return Forbid();
+            query = query.Where(loan => loan.LoanerId == userId.Value);
+        }
+        var loan = await query.SingleOrDefaultAsync(loan => loan.Id == id, cancellationToken);
+
+        return loan is null ? NotFound() : Ok(loan);
+    }
+
+    /// <summary>All loans (active and returned) of one loaner, newest first.</summary>
+    [HttpGet("loaner/{loanerId:int}")]
+    public async Task<ActionResult<List<Loan.Models.Loan>>> GetByLoaner(
+        int loanerId,
+        CancellationToken cancellationToken)
+    {
+        if (!User.IsInRole("admin"))
+        {
+            var userId = User.GetLibraryUserId();
+            if (userId == null || loanerId != userId.Value)
+                return Forbid();
+        }
+
+        // Users live in UserService, so an unknown loaner simply has no loans.
+        return await dbContext.Loans
+            .AsNoTracking()
+            .Where(loan => loan.LoanerId == loanerId)
+            .OrderByDescending(loan => loan.LoanedAtUtc)
+            .ToListAsync(cancellationToken);
+    }
+
     [HttpPost]
     public async Task<ActionResult<Loan.Models.Loan>> Create(
         CreateLoanRequest request,
@@ -44,18 +85,19 @@ public class LoansController(
                 return Forbid();
         }
 
-        // Prefer the name Catalog sent us; fall back to the request.
-        var itemName = await dbContext.ItemSnapshots
-            .Where(item => item.Id == request.ItemId)
-            .Select(item => item.Name)
-            .SingleOrDefaultAsync(cancellationToken);
+        // Only items Catalog has sent us can be loaned, and not deleted ones.
+        var item = await dbContext.ItemSnapshots
+            .AsNoTracking()
+            .SingleOrDefaultAsync(snapshot => snapshot.Id == request.ItemId, cancellationToken);
 
-        itemName ??= request.ItemName?.Trim();
-
-        if (string.IsNullOrWhiteSpace(itemName))
+        if (item is null)
         {
-            return BadRequest(
-                "Unknown item: itemName is required until Catalog has sent this item to Loan.");
+            return NotFound(CatalogItemRules.UnknownItem(request.ItemId));
+        }
+
+        if (item.IsDeleted)
+        {
+            return Conflict(CatalogItemRules.DeletedItem(request.ItemId));
         }
 
         // The server decides the dates: a loan starts now and is due
@@ -67,7 +109,7 @@ public class LoansController(
             Status = LoanStatus.Active,
             ItemId = request.ItemId,
             InventoryId = request.InventoryId,
-            ItemName = itemName,
+            ItemName = item.Name,
             LoanerId = request.LoanerId,
             LoanedAtUtc = loanedAtUtc,
             DueAtUtc = loanedAtUtc.AddDays(loanOptions.Value.LoanPeriodDays),
@@ -156,7 +198,7 @@ public class LoansController(
                 inventory.Placement),
             cancellationToken);
 
-        return CreatedAtAction(nameof(GetAll), new { id = loan.Id }, loan);
+        return CreatedAtAction(nameof(GetById), new { id = loan.Id }, loan);
     }
 
     [HttpPost("{id:int}/return")]

@@ -23,7 +23,7 @@ public sealed class LoanReservationInventoryTests
     public async Task AnonymousRequests_AreRejectedByBothServices()
     {
         using var anonymous = new HttpClient();
-        using var loan = await anonymous.GetAsync(new Uri(LoanApi, "api/loans"));
+        using var loan = await anonymous.GetAsync(new Uri(LoanApi, "api/v1/loans"));
         using var reservation = await anonymous.GetAsync(new Uri(ReservationApi, "api/v1/reservations"));
         Assert.AreEqual(HttpStatusCode.Unauthorized, loan.StatusCode);
         Assert.AreEqual(HttpStatusCode.Unauthorized, reservation.StatusCode);
@@ -51,7 +51,7 @@ public sealed class LoanReservationInventoryTests
         await WaitForReservationStatusAsync(inventoryId, "UNAVAILABLE");
 
         // Act: return it through Loan's API.
-        var response = await Http.PostAsync(new Uri(LoanApi, $"api/loans/{loanId}/return"), null);
+        var response = await Http.PostAsync(new Uri(LoanApi, $"api/v1/loans/{loanId}/return"), null);
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync());
 
         // Assert: Reservation shows the copy as available again.
@@ -73,6 +73,7 @@ public sealed class LoanReservationInventoryTests
 
         await PublishCatalogItemAddedAsync(itemId, $"System test item {itemId}");
         await WaitForAsync(() => ReservationHasItemAsync(itemId), MessageTimeout, $"item {itemId} in Reservation");
+        await WaitForAsync(() => LoanHasItemAsync(itemId), MessageTimeout, $"item {itemId} in Loan");
         await AddLoanInventoryCopyAsync(inventoryId, itemId);
 
         return (itemId, inventoryId);
@@ -81,8 +82,8 @@ public sealed class LoanReservationInventoryTests
     private static async Task<int> CreateLoanAsync(int itemId, int inventoryId)
     {
         var response = await Http.PostAsJsonAsync(
-            new Uri(LoanApi, "api/loans"),
-            new { itemId, inventoryId, loanerId = 1, itemName = $"System test item {itemId}" });
+            new Uri(LoanApi, "api/v1/loans"),
+            new { itemId, inventoryId, loanerId = 1 });
 
         Assert.AreEqual(HttpStatusCode.Created, response.StatusCode, await response.Content.ReadAsStringAsync());
         var loan = await response.Content.ReadFromJsonAsync<JsonElement>();

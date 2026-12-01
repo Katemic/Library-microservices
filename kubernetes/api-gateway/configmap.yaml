@@ -33,10 +33,10 @@ data:
         routes:
           - name: loan-rest
             paths:
-              - /api/loans
-              - /api/inventory
-              - /api/fines
-              - /api/catalogitems
+              - /api/v1/loans
+              - /api/v1/inventory
+              - /api/v1/fines
+              - /api/v1/catalogitems
             strip_path: false
 
       # ========================================

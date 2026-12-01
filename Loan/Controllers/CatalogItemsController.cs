@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
 using Loan.Data;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +7,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Loan.Controllers
 {
-    [Route("api/[controller]")]
+    [ApiVersion(1.0)]
+    [Route("api/v{version:apiVersion}/[controller]")]
     [Authorize(Policy = "AdminOnly")]
     [ApiController]
     public class CatalogItemsController(

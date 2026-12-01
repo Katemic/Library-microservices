@@ -7,6 +7,8 @@ using Loan.Messaging;
 using Loan.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using LoanEntity = Loan.Models.Loan;
@@ -76,10 +78,34 @@ public sealed class LoanTestFixture : IDisposable
     /// </summary>
     public LoanDbContext NewDbContext() => new(_options);
 
-    public async Task<CatalogItemSnapshot> AddItemSnapshotAsync(int id, string name)
+    /// <summary>
+    /// Creates the overdue job on this test database. Each scope it opens
+    /// gets its own DbContext, just like in the running service.
+    /// </summary>
+    public OverdueLoanWorker NewOverdueWorker(LoanOptions? options = null)
+    {
+        var services = new ServiceCollection()
+            .AddScoped(_ => NewDbContext())
+            .BuildServiceProvider();
+
+        return new OverdueLoanWorker(
+            services.GetRequiredService<IServiceScopeFactory>(),
+            Publisher.Object,
+            Options.Create(options ?? new LoanOptions()),
+            NullLogger<OverdueLoanWorker>.Instance);
+    }
+
+    public async Task<CatalogItemSnapshot> AddItemSnapshotAsync(int id, string name, bool isDeleted = false)
     {
         await using var db = NewDbContext();
-        var item = new CatalogItemSnapshot { Id = id, Name = name, ItemVersion = 1 };
+        var item = new CatalogItemSnapshot
+        {
+            Id = id,
+            Name = name,
+            ItemVersion = 1,
+            IsDeleted = isDeleted,
+            DeletedAtUtc = isDeleted ? DateTime.UtcNow : null
+        };
         db.ItemSnapshots.Add(item);
         await db.SaveChangesAsync();
         return item;

@@ -154,6 +154,10 @@ public static class SystemTestEnvironment
     public static Task<bool> ReservationHasItemAsync(int itemId) =>
         IsOkAsync(new Uri(ReservationApi, $"api/items/{itemId}"));
 
+    /// <summary>Loan only accepts copies and loans for items Catalog has sent it.</summary>
+    public static Task<bool> LoanHasItemAsync(int itemId) =>
+        IsOkAsync(new Uri(LoanApi, $"api/v1/catalogitems/{itemId}"));
+
     /// <summary>
     /// Checks the condition again and again until it is true or the time is up.
     /// Messages go through RabbitMQ, so results are not visible right away.
