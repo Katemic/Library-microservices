@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Asp.Versioning;
 using Loan.Data;
 using Loan.Messaging;
@@ -22,7 +23,11 @@ builder.Services.Configure<Loan.Models.LoanOptions>(
 builder.Services.AddHostedService<CatalogItemConsumer>();
 builder.Services.AddHostedService<OverdueLoanWorker>();
 
-builder.Services.AddControllers();
+// Statuses are sent and shown as text ("Available"), like in Loan's events
+// and Reservation's API. Requests may still send the old numbers.
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // URL-segment versioning (/api/v1/...)
 builder.Services
@@ -43,7 +48,13 @@ builder.Services
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    // Use the XML comments (summaries and <example> values) in Swagger.
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "Loan.xml"));
+    // Lets enum properties (e.g. status) carry their own description and example.
+    options.UseAllOfToExtendReferenceSchemas();
+});
 
 var app = builder.Build();
 

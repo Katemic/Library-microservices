@@ -72,10 +72,11 @@ public sealed class LoansControllerTests
     public async Task Create_LocationPointsToGetById()
     {
         using var fixture = new LoanTestFixture();
+        await fixture.AddItemSnapshotAsync(id: 5, name: "Item");
         await fixture.AddInventoryAsync(itemId: 5);
 
         var result = await fixture.Controller.Create(
-            new CreateLoanRequest { ItemId = 5, ItemName = "Item", LoanerId = 1 }, CancellationToken.None);
+            new CreateLoanRequest { ItemId = 5, LoanerId = 1 }, CancellationToken.None);
 
         var created = (CreatedAtActionResult)result.Result!;
         Assert.AreEqual(nameof(fixture.Controller.GetById), created.ActionName);
@@ -130,72 +131,65 @@ public sealed class LoansControllerTests
     }
 
     // ------------------------------------------------------------------
-    // Create: item name
+    // Create: the item must be known to Loan and not deleted
     // ------------------------------------------------------------------
 
     [TestMethod]
-    public async Task Create_UnknownItemWithoutName_ReturnsBadRequest()
+    public async Task Create_UnknownItem_ReturnsNotFound()
     {
         using var fixture = new LoanTestFixture();
+        // A copy exists, but Catalog never sent the item.
+        await fixture.AddInventoryAsync(itemId: 1);
 
         var result = await fixture.Controller.Create(
             new CreateLoanRequest { ItemId = 1, LoanerId = 42 },
             CancellationToken.None);
 
-        Assert.IsInstanceOfType<BadRequestObjectResult>(result.Result);
+        Assert.IsInstanceOfType<NotFoundObjectResult>(result.Result);
     }
 
     [TestMethod]
-    [DataRow("")]
-    [DataRow("   ")]
-    public async Task Create_UnknownItemWithBlankName_ReturnsBadRequest(string itemName)
+    public async Task Create_DeletedItem_ReturnsConflict()
     {
         using var fixture = new LoanTestFixture();
+        await fixture.AddItemSnapshotAsync(id: 1, name: "Dune", isDeleted: true);
+        await fixture.AddInventoryAsync(itemId: 1);
 
         var result = await fixture.Controller.Create(
-            new CreateLoanRequest { ItemId = 1, LoanerId = 42, ItemName = itemName },
+            new CreateLoanRequest { ItemId = 1, LoanerId = 42 },
             CancellationToken.None);
 
-        Assert.IsInstanceOfType<BadRequestObjectResult>(result.Result);
+        Assert.IsInstanceOfType<ConflictObjectResult>(result.Result);
     }
 
     [TestMethod]
-    public async Task Create_BadRequest_SavesNothingAndPublishesNothing()
+    public async Task Create_UnknownOrDeletedItem_SavesNothingAndPublishesNothing()
     {
         using var fixture = new LoanTestFixture();
+        await fixture.AddItemSnapshotAsync(id: 2, name: "Gone", isDeleted: true);
+        var unknownCopy = await fixture.AddInventoryAsync(itemId: 1);
+        var deletedCopy = await fixture.AddInventoryAsync(itemId: 2);
 
-        await fixture.Controller.Create(
-            new CreateLoanRequest { ItemId = 1, LoanerId = 42 },
-            CancellationToken.None);
+        await fixture.Controller.Create(new CreateLoanRequest { ItemId = 1, LoanerId = 42 }, CancellationToken.None);
+        await fixture.Controller.Create(new CreateLoanRequest { ItemId = 2, LoanerId = 42 }, CancellationToken.None);
 
         await using var db = fixture.NewDbContext();
         Assert.AreEqual(0, await db.Loans.CountAsync());
         Assert.AreEqual(0, fixture.Publisher.Invocations.Count);
+        // No copy was claimed either.
+        Assert.AreEqual(InventoryStatus.Available, (await db.Inventories.FindAsync(unknownCopy.Id))!.Status);
+        Assert.AreEqual(InventoryStatus.Available, (await db.Inventories.FindAsync(deletedCopy.Id))!.Status);
     }
 
     [TestMethod]
-    public async Task Create_UnknownItem_UsesTrimmedNameFromRequest()
-    {
-        using var fixture = new LoanTestFixture();
-        await fixture.AddInventoryAsync(itemId: 1);
-
-        var result = await fixture.Controller.Create(
-            new CreateLoanRequest { ItemId = 1, LoanerId = 42, ItemName = "  Dune  " },
-            CancellationToken.None);
-
-        var loan = GetCreatedLoan(result);
-        Assert.AreEqual("Dune", loan.ItemName);
-    }
-
-    [TestMethod]
-    public async Task Create_KnownItem_PrefersNameFromCatalog()
+    public async Task Create_UsesItemNameFromCatalog()
     {
         using var fixture = new LoanTestFixture();
         await fixture.AddItemSnapshotAsync(id: 1, name: "Dune");
         await fixture.AddInventoryAsync(itemId: 1);
 
         var result = await fixture.Controller.Create(
-            new CreateLoanRequest { ItemId = 1, LoanerId = 42, ItemName = "Wrong name" },
+            new CreateLoanRequest { ItemId = 1, LoanerId = 42 },
             CancellationToken.None);
 
         var loan = GetCreatedLoan(result);

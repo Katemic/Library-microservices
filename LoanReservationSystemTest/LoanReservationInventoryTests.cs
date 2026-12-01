@@ -63,6 +63,7 @@ public sealed class LoanReservationInventoryTests
 
         await PublishCatalogItemAddedAsync(itemId, $"System test item {itemId}");
         await WaitForAsync(() => ReservationHasItemAsync(itemId), MessageTimeout, $"item {itemId} in Reservation");
+        await WaitForAsync(() => LoanHasItemAsync(itemId), MessageTimeout, $"item {itemId} in Loan");
         await AddLoanInventoryCopyAsync(inventoryId, itemId);
 
         return (itemId, inventoryId);
@@ -72,7 +73,7 @@ public sealed class LoanReservationInventoryTests
     {
         var response = await Http.PostAsJsonAsync(
             new Uri(LoanApi, "api/v1/loans"),
-            new { itemId, inventoryId, loanerId = 1, itemName = $"System test item {itemId}" });
+            new { itemId, inventoryId, loanerId = 1 });
 
         Assert.AreEqual(HttpStatusCode.Created, response.StatusCode, await response.Content.ReadAsStringAsync());
         var loan = await response.Content.ReadFromJsonAsync<JsonElement>();

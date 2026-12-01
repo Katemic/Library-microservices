@@ -58,10 +58,17 @@ public sealed class LoanTestFixture : IDisposable
     /// </summary>
     public LoanDbContext NewDbContext() => new(_options);
 
-    public async Task<CatalogItemSnapshot> AddItemSnapshotAsync(int id, string name)
+    public async Task<CatalogItemSnapshot> AddItemSnapshotAsync(int id, string name, bool isDeleted = false)
     {
         await using var db = NewDbContext();
-        var item = new CatalogItemSnapshot { Id = id, Name = name, ItemVersion = 1 };
+        var item = new CatalogItemSnapshot
+        {
+            Id = id,
+            Name = name,
+            ItemVersion = 1,
+            IsDeleted = isDeleted,
+            DeletedAtUtc = isDeleted ? DateTime.UtcNow : null
+        };
         db.ItemSnapshots.Add(item);
         await db.SaveChangesAsync();
         return item;

@@ -57,23 +57,43 @@ public class InventoryController(
     /// <summary>Registers a new physical copy of an item.</summary>
     [HttpPost]
     public async Task<ActionResult<Models.Inventory>> Create(
-        Models.Inventory inventory,
+        CreateInventoryRequest request,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(inventory.Barcode))
+        if (string.IsNullOrWhiteSpace(request.Barcode))
         {
             return BadRequest("A barcode is required to tell copies apart.");
         }
 
-        inventory.Barcode = inventory.Barcode.Trim();
+        var barcode = request.Barcode.Trim();
 
-        if (await BarcodeInUseAsync(inventory.Barcode, exceptId: null, cancellationToken))
+        // Only items Catalog has sent us can get copies, and not deleted ones.
+        var item = await dbContext.ItemSnapshots
+            .AsNoTracking()
+            .SingleOrDefaultAsync(snapshot => snapshot.Id == request.ItemId, cancellationToken);
+
+        if (item is null)
+        {
+            return NotFound(CatalogItemRules.UnknownItem(request.ItemId));
+        }
+
+        if (item.IsDeleted)
+        {
+            return Conflict(CatalogItemRules.DeletedItem(request.ItemId));
+        }
+
+        if (await BarcodeInUseAsync(barcode, exceptId: null, cancellationToken))
         {
             return Conflict("Another copy already has this barcode.");
         }
 
-        inventory.Id = 0;
-        inventory.Status = InventoryStatus.Available;
+        var inventory = new Models.Inventory
+        {
+            ItemId = request.ItemId,
+            Status = InventoryStatus.Available,
+            Barcode = barcode,
+            Placement = request.Placement
+        };
         dbContext.Inventories.Add(inventory);
         await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -93,7 +113,7 @@ public class InventoryController(
     [HttpPut("{id:int}")]
     public async Task<ActionResult<Models.Inventory>> Update(
         int id,
-        Models.Inventory input,
+        UpdateInventoryRequest input,
         CancellationToken cancellationToken)
     {
         var inventory = await dbContext.Inventories

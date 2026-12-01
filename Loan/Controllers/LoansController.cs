@@ -57,18 +57,19 @@ public class LoansController(
         CreateLoanRequest request,
         CancellationToken cancellationToken)
     {
-        // Prefer the name Catalog sent us; fall back to the request.
-        var itemName = await dbContext.ItemSnapshots
-            .Where(item => item.Id == request.ItemId)
-            .Select(item => item.Name)
-            .SingleOrDefaultAsync(cancellationToken);
+        // Only items Catalog has sent us can be loaned, and not deleted ones.
+        var item = await dbContext.ItemSnapshots
+            .AsNoTracking()
+            .SingleOrDefaultAsync(snapshot => snapshot.Id == request.ItemId, cancellationToken);
 
-        itemName ??= request.ItemName?.Trim();
-
-        if (string.IsNullOrWhiteSpace(itemName))
+        if (item is null)
         {
-            return BadRequest(
-                "Unknown item: itemName is required until Catalog has sent this item to Loan.");
+            return NotFound(CatalogItemRules.UnknownItem(request.ItemId));
+        }
+
+        if (item.IsDeleted)
+        {
+            return Conflict(CatalogItemRules.DeletedItem(request.ItemId));
         }
 
         // The server decides the dates: a loan starts now and is due
@@ -80,7 +81,7 @@ public class LoansController(
             Status = LoanStatus.Active,
             ItemId = request.ItemId,
             InventoryId = request.InventoryId,
-            ItemName = itemName,
+            ItemName = item.Name,
             LoanerId = request.LoanerId,
             LoanedAtUtc = loanedAtUtc,
             DueAtUtc = loanedAtUtc.AddDays(loanOptions.Value.LoanPeriodDays),
