@@ -4,6 +4,8 @@ using Loan.Messaging;
 using Loan.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using LoanEntity = Loan.Models.Loan;
@@ -57,6 +59,23 @@ public sealed class LoanTestFixture : IDisposable
     /// really saved, so you are not just reading the controller's cached objects.
     /// </summary>
     public LoanDbContext NewDbContext() => new(_options);
+
+    /// <summary>
+    /// Creates the overdue job on this test database. Each scope it opens
+    /// gets its own DbContext, just like in the running service.
+    /// </summary>
+    public OverdueLoanWorker NewOverdueWorker(LoanOptions? options = null)
+    {
+        var services = new ServiceCollection()
+            .AddScoped(_ => NewDbContext())
+            .BuildServiceProvider();
+
+        return new OverdueLoanWorker(
+            services.GetRequiredService<IServiceScopeFactory>(),
+            Publisher.Object,
+            Options.Create(options ?? new LoanOptions()),
+            NullLogger<OverdueLoanWorker>.Instance);
+    }
 
     public async Task<CatalogItemSnapshot> AddItemSnapshotAsync(int id, string name, bool isDeleted = false)
     {
