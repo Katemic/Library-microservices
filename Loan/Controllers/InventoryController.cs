@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Loan.Data;
 using Loan.Messaging;
 using Loan.Models;
@@ -11,7 +12,8 @@ namespace Loan.Controllers;
 /// each with its own barcode, placement and status.
 /// </summary>
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion(1.0)]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class InventoryController(
     LoanDbContext dbContext,
     IRabbitMqPublisher publisher) : ControllerBase

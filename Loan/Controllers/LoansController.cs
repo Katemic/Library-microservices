@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Loan.Data;
 using Loan.Messaging;
 using Loan.Models;
@@ -8,7 +9,8 @@ using Microsoft.Extensions.Options;
 namespace Loan.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion(1.0)]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class LoansController(
     LoanDbContext dbContext,
     IRabbitMqPublisher publisher,
@@ -19,6 +21,33 @@ public class LoansController(
     {
         return await dbContext.Loans
             .AsNoTracking()
+            .OrderByDescending(loan => loan.LoanedAtUtc)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>One loan, or 404 if it does not exist.</summary>
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<Loan.Models.Loan>> GetById(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        var loan = await dbContext.Loans
+            .AsNoTracking()
+            .SingleOrDefaultAsync(loan => loan.Id == id, cancellationToken);
+
+        return loan is null ? NotFound() : Ok(loan);
+    }
+
+    /// <summary>All loans (active and returned) of one loaner, newest first.</summary>
+    [HttpGet("loaner/{loanerId:int}")]
+    public async Task<ActionResult<List<Loan.Models.Loan>>> GetByLoaner(
+        int loanerId,
+        CancellationToken cancellationToken)
+    {
+        // Users live in UserService, so an unknown loaner simply has no loans.
+        return await dbContext.Loans
+            .AsNoTracking()
+            .Where(loan => loan.LoanerId == loanerId)
             .OrderByDescending(loan => loan.LoanedAtUtc)
             .ToListAsync(cancellationToken);
     }
@@ -140,7 +169,7 @@ public class LoansController(
                 inventory.Placement),
             cancellationToken);
 
-        return CreatedAtAction(nameof(GetAll), new { id = loan.Id }, loan);
+        return CreatedAtAction(nameof(GetById), new { id = loan.Id }, loan);
     }
 
     [HttpPost("{id:int}/return")]

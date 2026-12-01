@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Loan.Data;
 using Loan.Messaging;
 using Loan.Models;
@@ -7,7 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Loan.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion(1.0)]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class FinesController(
     LoanDbContext dbContext,
     IRabbitMqPublisher publisher) : ControllerBase

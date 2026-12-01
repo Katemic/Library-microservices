@@ -41,7 +41,7 @@ public sealed class LoanReservationInventoryTests
         await WaitForReservationStatusAsync(inventoryId, "UNAVAILABLE");
 
         // Act: return it through Loan's API.
-        var response = await Http.PostAsync(new Uri(LoanApi, $"api/loans/{loanId}/return"), null);
+        var response = await Http.PostAsync(new Uri(LoanApi, $"api/v1/loans/{loanId}/return"), null);
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync());
 
         // Assert: Reservation shows the copy as available again.
@@ -71,7 +71,7 @@ public sealed class LoanReservationInventoryTests
     private static async Task<int> CreateLoanAsync(int itemId, int inventoryId)
     {
         var response = await Http.PostAsJsonAsync(
-            new Uri(LoanApi, "api/loans"),
+            new Uri(LoanApi, "api/v1/loans"),
             new { itemId, inventoryId, loanerId = 1, itemName = $"System test item {itemId}" });
 
         Assert.AreEqual(HttpStatusCode.Created, response.StatusCode, await response.Content.ReadAsStringAsync());

@@ -40,6 +40,96 @@ public sealed class LoansControllerTests
     }
 
     // ------------------------------------------------------------------
+    // GetById
+    // ------------------------------------------------------------------
+
+    [TestMethod]
+    public async Task GetById_ExistingLoan_ReturnsThatLoan()
+    {
+        using var fixture = new LoanTestFixture();
+        await fixture.AddLoanAsync(itemId: 1, inventoryId: null);
+        var wanted = await fixture.AddLoanAsync(itemId: 2, inventoryId: null, loanerId: 7);
+
+        var result = await fixture.Controller.GetById(wanted.Id, CancellationToken.None);
+
+        Assert.IsInstanceOfType<OkObjectResult>(result.Result);
+        var loan = (LoanEntity)((OkObjectResult)result.Result!).Value!;
+        Assert.AreEqual(wanted.Id, loan.Id);
+        Assert.AreEqual(7, loan.LoanerId);
+    }
+
+    [TestMethod]
+    public async Task GetById_UnknownLoan_ReturnsNotFound()
+    {
+        using var fixture = new LoanTestFixture();
+
+        var result = await fixture.Controller.GetById(12345, CancellationToken.None);
+
+        Assert.IsInstanceOfType<NotFoundResult>(result.Result);
+    }
+
+    [TestMethod]
+    public async Task Create_LocationPointsToGetById()
+    {
+        using var fixture = new LoanTestFixture();
+        await fixture.AddInventoryAsync(itemId: 5);
+
+        var result = await fixture.Controller.Create(
+            new CreateLoanRequest { ItemId = 5, ItemName = "Item", LoanerId = 1 }, CancellationToken.None);
+
+        var created = (CreatedAtActionResult)result.Result!;
+        Assert.AreEqual(nameof(fixture.Controller.GetById), created.ActionName);
+        Assert.AreEqual(((LoanEntity)created.Value!).Id, created.RouteValues!["id"]);
+    }
+
+    // ------------------------------------------------------------------
+    // GetByLoaner
+    // ------------------------------------------------------------------
+
+    [TestMethod]
+    public async Task GetByLoaner_LoanerWithoutLoans_ReturnsEmptyList()
+    {
+        using var fixture = new LoanTestFixture();
+        await fixture.AddLoanAsync(itemId: 1, inventoryId: null, loanerId: 7);
+
+        var result = await fixture.Controller.GetByLoaner(99, CancellationToken.None);
+
+        Assert.AreEqual(0, result.Value!.Count);
+    }
+
+    [TestMethod]
+    public async Task GetByLoaner_ReturnsOnlyThatLoanersLoans()
+    {
+        using var fixture = new LoanTestFixture();
+        var mine = await fixture.AddLoanAsync(itemId: 1, inventoryId: null, loanerId: 7);
+        await fixture.AddLoanAsync(itemId: 2, inventoryId: null, loanerId: 8);
+
+        var result = await fixture.Controller.GetByLoaner(7, CancellationToken.None);
+
+        var loans = result.Value!;
+        Assert.AreEqual(1, loans.Count);
+        Assert.AreEqual(mine.Id, loans[0].Id);
+    }
+
+    [TestMethod]
+    public async Task GetByLoaner_IncludesReturnedLoans_NewestFirst()
+    {
+        using var fixture = new LoanTestFixture();
+        var returned = await fixture.AddLoanAsync(
+            itemId: 1, inventoryId: null, loanerId: 7,
+            loanedAtUtc: DateTime.UtcNow.AddDays(-10), returnedAtUtc: DateTime.UtcNow.AddDays(-3));
+        var active = await fixture.AddLoanAsync(
+            itemId: 2, inventoryId: null, loanerId: 7, loanedAtUtc: DateTime.UtcNow);
+
+        var result = await fixture.Controller.GetByLoaner(7, CancellationToken.None);
+
+        var loans = result.Value!;
+        Assert.AreEqual(2, loans.Count);
+        Assert.AreEqual(active.Id, loans[0].Id);
+        Assert.AreEqual(returned.Id, loans[1].Id);
+    }
+
+    // ------------------------------------------------------------------
     // Create: item name
     // ------------------------------------------------------------------
 

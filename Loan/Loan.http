@@ -1,11 +1,21 @@
 @Loan_HostAddress = http://localhost:5255
 
-GET {{Loan_HostAddress}}/api/loans
+GET {{Loan_HostAddress}}/api/v1/loans
 Accept: application/json
 
 ###
 
-POST {{Loan_HostAddress}}/api/loans
+GET {{Loan_HostAddress}}/api/v1/loans/1
+Accept: application/json
+
+###
+
+GET {{Loan_HostAddress}}/api/v1/loans/loaner/1
+Accept: application/json
+
+###
+
+POST {{Loan_HostAddress}}/api/v1/loans
 Content-Type: application/json
 
 {
@@ -16,13 +26,13 @@ Content-Type: application/json
 ###
 
 # List every copy of an item
-GET {{Loan_HostAddress}}/api/inventory/item/101
+GET {{Loan_HostAddress}}/api/v1/inventory/item/101
 Accept: application/json
 
 ###
 
 # Register another copy of the same item
-POST {{Loan_HostAddress}}/api/inventory
+POST {{Loan_HostAddress}}/api/v1/inventory
 Content-Type: application/json
 
 {
@@ -34,7 +44,7 @@ Content-Type: application/json
 ###
 
 # Loan a specific copy (e.g. after scanning its barcode)
-POST {{Loan_HostAddress}}/api/loans
+POST {{Loan_HostAddress}}/api/v1/loans
 Content-Type: application/json
 
 {

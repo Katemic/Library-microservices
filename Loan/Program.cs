@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Loan.Data;
 using Loan.Messaging;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +23,24 @@ builder.Services.AddHostedService<CatalogItemConsumer>();
 builder.Services.AddHostedService<OverdueLoanWorker>();
 
 builder.Services.AddControllers();
+
+// URL-segment versioning (/api/v1/...)
+builder.Services
+    .AddApiVersioning(options =>
+    {
+        options.DefaultApiVersion = new ApiVersion(1, 0);
+        options.AssumeDefaultVersionWhenUnspecified = true;
+        options.ReportApiVersions = true;
+        options.ApiVersionReader = new UrlSegmentApiVersionReader();
+    })
+    .AddMvc()
+    .AddApiExplorer(options =>
+    {
+        // Swagger shows /api/v1/... instead of /api/v{version}/...
+        options.GroupNameFormat = "'v'VVV";
+        options.SubstituteApiVersionInUrl = true;
+    });
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
