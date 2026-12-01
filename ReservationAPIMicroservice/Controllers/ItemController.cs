@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +9,8 @@ using ReservationAPIMicroservice.Models;
 namespace ReservationAPIMicroservice.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion(1.0)]
+[Route("api/v{version:apiVersion}/[controller]")]
 [Authorize(Policy = "AdminOnly")]
 public class ItemsController : ControllerBase
 {
@@ -19,7 +21,7 @@ public class ItemsController : ControllerBase
         _context = context;
     }
 
-    // GET: api/items
+    // GET: api/v1/items
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ItemResponseDto>>> GetAll()
     {
@@ -36,7 +38,7 @@ public class ItemsController : ControllerBase
         return Ok(items);
     }
 
-    // GET: api/items/1
+    // GET: api/v1/items/1
     [HttpGet("{id}")]
     public async Task<ActionResult<ItemResponseDto>> GetById(int id)
     {

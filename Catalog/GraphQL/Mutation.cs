@@ -7,7 +7,7 @@ namespace Catalog.GraphQL;
 [Authorize(Policy = "AdminOnly")]
 public class Mutation
 {
-    // Original mutation: still works
+    // Original mutation
     public Task<AddBookResult> AddBookAsync(
         AddBookInput input,
         CatalogCommandService service,

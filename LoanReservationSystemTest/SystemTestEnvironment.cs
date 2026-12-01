@@ -140,7 +140,7 @@ public static class SystemTestEnvironment
     /// <summary>The copy's status in Reservation, or null if Reservation doesn't have it.</summary>
     public static async Task<string?> GetReservationInventoryStatusAsync(int inventoryId)
     {
-        var response = await Http.GetAsync(new Uri(ReservationApi, $"api/inventory/{inventoryId}"));
+        var response = await Http.GetAsync(new Uri(ReservationApi, $"api/v1/inventory/{inventoryId}"));
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
             return null;
@@ -152,7 +152,7 @@ public static class SystemTestEnvironment
     }
 
     public static Task<bool> ReservationHasItemAsync(int itemId) =>
-        IsOkAsync(new Uri(ReservationApi, $"api/items/{itemId}"));
+        IsOkAsync(new Uri(ReservationApi, $"api/v1/items/{itemId}"));
 
     /// <summary>Loan only accepts copies and loans for items Catalog has sent it.</summary>
     public static Task<bool> LoanHasItemAsync(int itemId) =>

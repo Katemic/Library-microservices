@@ -50,20 +50,20 @@ data:
           - name: reservation-rest
             paths:
               - /api/v1/reservations
-              - /api/items
+              - /api/v1/items
             strip_path: false
 
       # ========================================
       # RESERVATION INVENTORY PROJECTION
       # ========================================
       - name: reservation-inventory-api
-        url: http://reservation-api:8080/api/inventory
+        url: http://reservation-api:8080/api/v1/inventory
         retries: 0
 
         routes:
           - name: reservation-inventory-rest
             paths:
-              - /api/reservation/inventory
+              - /api/v1/reservation/inventory
             strip_path: true
             path_handling: v0
 
@@ -77,8 +77,8 @@ data:
         routes:
           - name: user-rest
             paths:
-              - /api/users
-              - /api/auth
+              - /api/v1/users
+              - /api/v1/auth
             strip_path: false
 
       # ========================================

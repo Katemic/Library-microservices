@@ -232,7 +232,7 @@ namespace UserService.Services
         // Creates a library profile directly.
         // This does NOT create a Keycloak account.
         //
-        // The current POST /api/users endpoint may
+        // The current POST /api/v1/users endpoint may
         // still be unimplemented, but this method
         // is ready if the endpoint is enabled later.
 
@@ -412,7 +412,7 @@ namespace UserService.Services
         // UPDATE CURRENT USER'S EMAIL
         // ==========================================
 
-        // Called by PUT /api/users/me/email.
+        // Called by PUT /api/v1/users/me/email.
         //
         // Identifies the user through KeycloakSubject,
         // not through a user-supplied numeric ID.

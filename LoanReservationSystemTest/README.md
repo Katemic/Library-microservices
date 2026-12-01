@@ -18,7 +18,7 @@ Each test:
 1. sends a Catalog "item added" message and waits until Reservation has the item
 2. adds one copy of the item straight to Loan's database (Loan has no API for adding copies)
 3. creates (and returns) a loan through Loan's API
-4. waits until Reservation's `GET /api/inventory/{id}` shows the expected status
+4. waits until Reservation's `GET /api/v1/inventory/{id}` shows the expected status
 
 Messages travel through RabbitMQ, so the tests wait up to 30 seconds for each change to arrive. Every test uses random ids, so tests never collide with each other or with old data.
 

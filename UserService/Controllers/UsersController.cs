@@ -8,7 +8,7 @@ using System.Security.Claims;
 namespace UserService.Controllers
 {
     [ApiController]
-    [Route("api/users")]
+    [Route("api/v1/users")]
 
     // All endpoints require a valid JWT access token.
     // Specific endpoints can enforce additional role requirements.
@@ -24,7 +24,7 @@ namespace UserService.Controllers
             _userService = userService;
         }
 
-        // GET: api/users
+        // GET: api/v1/users
         // Only administrators can retrieve all users.
         [Authorize(Policy = "AdminOnly")]
         [HttpGet]
@@ -44,7 +44,7 @@ namespace UserService.Controllers
             }));
         }
 
-        // GET: api/users/{id}
+        // GET: api/v1/users/{id}
         // Only administrators can retrieve a user by ID.
         [Authorize(Policy = "AdminOnly")]
 
@@ -72,7 +72,7 @@ namespace UserService.Controllers
             });
         }
 
-        // PUT: api/users/{id}
+        // PUT: api/v1/users/{id}
         // Only administrators can update user profiles.
         [Authorize(Policy = "AdminOnly")]
 
@@ -105,7 +105,7 @@ namespace UserService.Controllers
             });
         }
 
-        // PUT: api/users/me
+        // PUT: api/v1/users/me
         // Allows authenticated users to update their own profile.
         // The user identity is retrieved from the validated JWT.
         [Authorize(Policy = "LibraryMember")]
@@ -146,7 +146,7 @@ namespace UserService.Controllers
             });
         }
 
-        // DELETE: api/users/{id}
+        // DELETE: api/v1/users/{id}
         // Only administrators can deactivate user accounts.
         // Uses soft delete instead of permanently removing the user.
         [Authorize(Policy = "AdminOnly")]

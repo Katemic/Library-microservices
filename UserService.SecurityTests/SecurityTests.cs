@@ -116,7 +116,7 @@ public class SecurityTests
             ? null
             : new AuthenticationHeaderValue("Bearer", token);
 
-        using var response = await _client.GetAsync("/api/users");
+        using var response = await _client.GetAsync("/api/v1/users");
 
         return response.StatusCode;
     }
