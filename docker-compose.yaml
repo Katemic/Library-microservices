@@ -640,6 +640,26 @@ services:
 
     
 
+  # =====================================
+  # FRONTEND (browser uses direct API ports)
+  # =====================================
+  library-frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+      args:
+        MODE: compose
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - catalog-api
+      - loan-api
+      - reservation-api
+      - user-api
+      - recommendation-api
+      - library-keycloak
+    restart: unless-stopped
+
 volumes:
   rabbit_data:
   catalog_mysql_data:

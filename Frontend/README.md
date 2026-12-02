@@ -77,7 +77,7 @@ npm run dev:compose
 
 ## Functionality
 
-- Visitors: paginated Catalog browsing, filters/search over loaded titles, item details, live physical inventory, read-only reviews when present, account registration and login.
+- Visitors: paginated Catalog browsing, server-side category filtering and collection-wide search, item details, live physical inventory, read-only reviews when present, account registration and login.
 - Members: own loans and returns, reservations and cancellation, queue/status, fine history, profile edits, personalized recommendations.
 - Staff: add/edit/soft-delete book or board-game metadata with lookup selectors and optimistic version checks; create/edit/delete inventory; manage users, edit their known phone number and deactivate; all loan/reservation/fine lists, return/cancel and confirm payment; create loans/reservations for an explicit member ID from item details; recommendation requests for member ID; inspect Loan and Reservation snapshots.
 - AI: displays `llm` vs `graph` source, supports slow response, never calls Ollama directly.
@@ -99,7 +99,7 @@ Use disposable test accounts and items. Browser Developer Tools → Network can 
 
 | Test | Procedure and expected result |
 |---|---|
-| Public browse | Open localhost:5173 signed out; catalog shows real data; load more; search loaded titles; open item and verify GraphQL item details plus REST inventory. |
+| Public browse | Open localhost:5173 signed out; catalog shows real data; load more; search the full collection; open item and verify GraphQL item details plus REST inventory. |
 | Registration | Register a new ordinary account through Keycloak; complete profile fields. Network should show profile POST, token refresh, identity GET. Sidebar displays member ID only after all succeed. |
 | Repeat login | Sign out and sign back in; same database ID, no duplicate account. |
 | Refresh | Keep app open longer than token lifetime then visit a protected page. Adapter obtains new token and request succeeds without copying a token. |
@@ -147,4 +147,4 @@ After generating and committing `Frontend/package-lock.json`, copy `Frontend/dep
 
 `npm test` runs Node's built-in test runner without needing a live server. It verifies API URLs and payloads, bearer headers, GraphQL authorization errors, empty reservation results, and forced refresh/identity verification. The supplied source was syntax-checked, and UI interactions were exercised in Chromium using a separate mock-data harness and an available older React runtime. The mock harness is not part of the production frontend. Network access to npm was unavailable in the preparation environment: the real npm installation, Vite build, actual React 19 runtime and live Keycloak/Kong integration were not executed here. Run the above commands and real acceptance tests locally before claiming a complete integration.
 
-Known backend constraints: no server-side Catalog search endpoint (filtering is over loaded pages); no review submission endpoint, lookup creation endpoint, real payment provider or Notification UI; admin user read does not expose telephone so edit requires entering a verified number; Catalog read projection is eventually consistent; edits/deletes require a valid itemVersion. The backend decides loan/reservation state and ownership. No automatic retry of mutations; UI disables duplicate submission, but this is not server-side idempotency. The existing backend has no guaranteed reservation-to-loan saga in this snapshot. No client-side role check can replace backend authorization. This application uses English and a neutral green/cream library design; no external design assets are required. The source uses React and JavaScript/JSX (rather than TypeScript) to keep the initial integration straightforward.
+Known backend constraints: Catalog search uses literal case-insensitive substring matching, with each word matching a title, description, creator name or genre; no review submission endpoint, lookup creation endpoint, real payment provider or Notification UI; admin user read does not expose telephone so edit requires entering a verified number; Catalog read projection is eventually consistent; edits/deletes require a valid itemVersion. The backend decides loan/reservation state and ownership. No automatic retry of mutations; UI disables duplicate submission, but this is not server-side idempotency. The existing backend has no guaranteed reservation-to-loan saga in this snapshot. No client-side role check can replace backend authorization. This application uses English and a neutral green/cream library design; no external design assets are required. The source uses React and JavaScript/JSX (rather than TypeScript) to keep the initial integration straightforward.

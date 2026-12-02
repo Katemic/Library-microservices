@@ -50,7 +50,8 @@ export function createApi(config, session, fetcher=globalThis.fetch) {
     updateProfile:body=>write('user','/api/v1/users/me','PUT',body),
     users:()=>read('user','/api/v1/users'), user:userId=>read('user',`/api/v1/users/${id(userId)}`),
     updateUser:(userId,body)=>write('user',`/api/v1/users/${id(userId)}`,'PUT',body), deactivate:userId=>write('user',`/api/v1/users/${id(userId)}`,'DELETE'),
-    page:async(afterId=null,take=20)=>(await graphql(`query Browse($afterId:Int,$take:Int!){itemsPage(afterId:$afterId,take:$take){items{${summary}} hasMore nextAfterId}}`,{afterId,take})).itemsPage,
+    // Use the same filter and search for every page of a result set.
+    page:async(afterId=null,take=20,mediaType='all',search='')=>(await graphql(`query Browse($afterId:Int,$take:Int!,$mediaType:String,$search:String){itemsPage(afterId:$afterId,take:$take,mediaType:$mediaType,search:$search){items{${summary}} hasMore nextAfterId}}`,{afterId,take,mediaType:mediaType==='all'?null:mediaType,search:search.trim()||null})).itemsPage,
     item:async(itemId)=>{const s=await schema(); if(!/^[_A-Za-z][_0-9A-Za-z]*$/.test(s.isbn)) throw new Error('Invalid GraphQL field.'); return (await graphql(`query Item($id:Int!){itemById(id:$id){${summary} reviewSummary language{id name} publisher{id name} tags{id name} reviews{id noOfStars text} bookDetails{isbn:${s.isbn} noOfPages version} boardgameDetails{noOfPlayers playTime ageGroup}}}`,{id:id(itemId)})).itemById;},
     lookups:async()=> (await graphql('query Lookups {catalogLookups{languages{id name} publishers{id name} creators{id name} genres{id name} tags{id name}}}',{},true)).catalogLookups,
     addItem:async(input)=>(await graphql('mutation Add($input:CatalogItemInput!){addItem(input:$input){id name version isDeleted}}',{input},true)).addItem,
