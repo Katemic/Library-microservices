@@ -6,6 +6,8 @@ using HotChocolate;
 using HotChocolate.Authorization;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
+using MongoDB.Bson;
+using System.Text.RegularExpressions;
 
 namespace Catalog.GraphQL;
 
@@ -31,18 +33,50 @@ public class Query
 
     // New paginated Catalog query.
     [GraphQLDescription(
-        "Returns active Catalog items ordered by ID.")]
+        "Returns active Catalog items filtered before pagination, ordered by ID.")]
     public async Task<CatalogItemsPage> GetItemsPageAsync(
         [Service] IMongoCollection<CatalogItemDocument> collection,
         CancellationToken ct,
         int? afterId = null,
-        int take = 20)
+        int take = 20,
+        string? mediaType = null,
+        string? search = null)
     {
         // Prevent excessively large page requests.
         var pageSize = Math.Clamp(take, 1, 50);
 
-        var filter = Builders<CatalogItemDocument>.Filter
-            .Where(x => x.IsDeleted != true);
+        var builder = Builders<CatalogItemDocument>.Filter;
+        var filter = builder.Where(x => x.IsDeleted != true);
+
+        // Filter the entire read model, not just the current page.
+        if (!string.IsNullOrWhiteSpace(mediaType))
+        {
+            var kind = mediaType.Trim().ToLowerInvariant();
+            if (kind is not ("book" or "boardgame"))
+                throw new GraphQLException("mediaType must be book or boardgame.");
+
+            filter &= builder.Eq(x => x.MediaType, kind);
+        }
+
+        // Literal, case-insensitive search. Each word must match at least
+        // one searchable field (including embedded creator/genre data).
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            if (search.Length > 100)
+                throw new GraphQLException("Search must be at most 100 characters.");
+
+            foreach (var term in search.Split((char[]?)null,
+                StringSplitOptions.RemoveEmptyEntries))
+            {
+                var pattern = new BsonRegularExpression(Regex.Escape(term), "i");
+                filter &= builder.Or(
+                    builder.Regex(x => x.Name, pattern),
+                    builder.Regex(x => x.Description, pattern),
+                    builder.Regex("Creators.FirstName", pattern),
+                    builder.Regex("Creators.LastName", pattern),
+                    builder.Regex("Genres.Name", pattern));
+            }
+        }
 
         if (afterId.HasValue)
         {
