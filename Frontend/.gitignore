@@ -1,17 +1,18 @@
-node_modules/
-dist/
-.env.local
-.env.*.local
-
 # Dependencies
 node_modules/
 
 # Build output
 dist/
 
-# Environment files
+# Private environment files
 .env
 .env.*
 
-# Allow environment template
+# Public frontend configuration
 !.env.example
+!.env.development
+!.env.compose
+
+# Private local overrides
+.env.local
+.env.*.local

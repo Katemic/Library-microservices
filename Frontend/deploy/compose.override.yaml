@@ -1,9 +1,0 @@
-# Invoke from repository root with -f docker-compose.yaml -f Frontend/deploy/compose.override.yaml
-services:
-  library-frontend:
-    build:
-      context: ./Frontend
-      args:
-        MODE: compose
-    ports:
-      - "127.0.0.1:5173:80"

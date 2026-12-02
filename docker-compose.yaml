@@ -1,5 +1,4 @@
-
-name: library-catalog-loan-integration
+name: library-microservices
 
 services:
 
@@ -289,7 +288,7 @@ services:
       FLYWAY_VALIDATE_MIGRATION_NAMING: "true"
 
     volumes:
-      - ./ReservationAPIMicroservice/Database/Migrations:/flyway/sql:ro
+      - ./ReservationAPIMicroservice/database/Migrations:/flyway/sql:ro
 
     depends_on:
       reservation-mysql:
@@ -468,6 +467,42 @@ services:
 
     
   # =====================================
+  # OLLAMA
+  # =====================================
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "OLLAMA_HOST=http://127.0.0.1:11434 ollama list >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 15s
+    restart: unless-stopped
+
+  # =====================================
+  # OLLAMA - MODEL INITIALIZATION
+  # =====================================
+  ollama-init:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: "http://ollama:11434"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if ! ollama show llama3.2 >/dev/null 2>&1; then
+          echo "Downloading llama3.2..."
+          ollama pull llama3.2
+        fi
+        ollama show llama3.2 >/dev/null
+        ollama list
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
+  # =====================================
   # RECOMMENDATION API
   # =====================================
   recommendation-api:
@@ -490,6 +525,10 @@ services:
       Neo4j__Username: neo4j
       Neo4j__Password: ${NEO4J_PASSWORD}
 
+      Ollama__BaseUrl: "http://ollama:11434"
+      Ollama__Model: "llama3.2"
+      Ollama__TimeoutSeconds: "60"
+
       RabbitMQ__Host: rabbitmq
       RabbitMQ__Port: "5672"
       RabbitMQ__Username: ${RABBIT_USER}
@@ -502,6 +541,11 @@ services:
 
       rabbitmq:
         condition: service_healthy
+
+      ollama:
+        condition: service_healthy
+      ollama-init:
+        condition: service_completed_successfully
 
 
     restart: unless-stopped
@@ -670,3 +714,4 @@ volumes:
   keycloak_data:
   recommendation_neo4j_data:
   notification_mysql_data:
+  ollama_data:
