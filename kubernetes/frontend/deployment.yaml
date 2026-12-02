@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: library-frontend
-          image: katemic/library-frontend:frontend-4f5c8f9bf9b350cc5d4e3f294b538d5a5246c881
+          image: katemic/library-frontend:frontend-19de569792405a5e43cd1dd9c6fbd5d4c6ddd0ee
           imagePullPolicy: Always
 
           ports:
