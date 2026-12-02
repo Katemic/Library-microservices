@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment files
+.env
+.env.*
+
+# Allow environment template
+!.env.example
