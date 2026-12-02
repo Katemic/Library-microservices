@@ -15,8 +15,8 @@ spec:
     spec:
       containers:
         - name: library-frontend
-          image: library-frontend:dev-v1
-          imagePullPolicy: IfNotPresent
+          image: katemic/library-frontend:frontend-1681db788077faf9650da27e80948321991c68d8
+          imagePullPolicy: Always
           ports:
             - containerPort: 80
               name: http
