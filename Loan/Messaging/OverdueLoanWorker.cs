@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 namespace Loan.Messaging;
 
 /// <summary>
-/// Runs every few seconds and handles two deadlines:
+/// Runs once an hour and handles two deadlines:
 /// 1. A loan past its due date becomes Overdue and gets a fine (status Created)
 ///    that must be paid within <see cref="LoanOptions.FinePaymentDays"/>.
 /// 2. A fine that is still unpaid after its payment deadline becomes Overdue.
@@ -17,7 +17,7 @@ public class OverdueLoanWorker(
     IOptions<LoanOptions> loanOptions,
     ILogger<OverdueLoanWorker> logger) : BackgroundService
 {
-    private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan CheckInterval = TimeSpan.FromHours(1);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

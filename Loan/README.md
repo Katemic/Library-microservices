@@ -86,7 +86,7 @@ All paths start with `/api/v1`.
 - **Item rules**: loans and copies can only be created for items Catalog has sent to Loan. An unknown item gives `404`, an item deleted in Catalog gives `409`.
 - **Dates** are set by the server. A loan is due after 30 days.
 - **Returning** sets the loan to Returned and makes the copy Available again. Overdue loans can be returned too. Returning twice gives `409`.
-- **Overdue check**: every 10 seconds a background job marks active loans past their due date as Overdue and gives each a fine of 10.00. The fine must be paid within 14 days, otherwise it becomes Overdue as well.
+- **Overdue check**: once an hour a background job marks active loans past their due date as Overdue and gives each a fine of 10.00. The fine must be paid within 14 days, otherwise it becomes Overdue as well.
 - **Copies** need a barcode no other copy has. A copy cannot be deleted while it is on loan.
 - Two people cannot get the same copy at the same time: a copy is only claimed if it is still Available at that moment.
 
@@ -127,7 +127,6 @@ Set them in `appsettings.json` or as environment variables (use `__` for nesting
 | `Loan:LoanPeriodDays` | `30` | Days until a loan is due |
 | `Loan:FineAmount` | `10.00` | Fine for an overdue loan |
 | `Loan:FinePaymentDays` | `14` | Days to pay a fine |
-
 ## Tests
 
 | Project | What it tests | How to run |
