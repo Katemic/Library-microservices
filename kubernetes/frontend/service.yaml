@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: library-frontend
+  namespace: library
+spec:
+  type: ClusterIP
+
+  selector:
+    app: library-frontend
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
