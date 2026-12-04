@@ -190,19 +190,20 @@ The frontend demonstrates REST and GraphQL interoperability by combining Catalog
 
 ## Publishing a new frontend release
 
-From the repository root, after committing and testing the frontend changes:
+The `.github/workflows/frontend-cicd.yml` workflow runs automatically on pushes to `main`. It calls the reusable frontend CI workflow, then builds and publishes the frontend Docker image to Docker Hub only if CI succeeds.
+
+The image is built with `MODE=development` for the Kubernetes environment and published with two tags:
+
+- `katemic/library-frontend:latest`
+- `katemic/library-frontend:frontend-<commit-sha>`
+
+The workflow uses the repository variable `DOCKERHUB_USERNAME` and secret `DOCKERHUB_TOKEN`, shared with the backend publication workflows. The configured username determines the actual Docker Hub namespace.
+
+Kubernetes deployment remains manual. Choose a commit SHA from a successful Frontend CI/CD run on `main`. From the repository root in PowerShell:
 
 ```powershell
-$releaseSha = (git rev-parse HEAD).Trim()
+$releaseSha = "<commit-sha-from-successful-workflow>"
 $frontendImage = "katemic/library-frontend:frontend-$releaseSha"
-
-docker build --build-arg MODE=development -t $frontendImage ./Frontend
-docker push $frontendImage
-```
-
-Verify the published image:
-
-```powershell
 docker buildx imagetools inspect $frontendImage
 ```
 
@@ -236,7 +237,7 @@ The automated tests cover API communication, authentication, profile initializat
 
 Frontend tests and compilation are also executed by `.github/workflows/frontend-ci.yml`.
 
-The workflow runs independently of the backend CI/CD workflows. Docker image publication is currently performed manually.
+The frontend CI workflow runs on relevant non-main pushes and pull requests, supports manual dispatch, and is reusable through `workflow_call`. On every push to `main`, the separate frontend CI/CD workflow calls it and automatically publishes the image if CI succeeds. Both workflows run independently of the backend CI/CD workflows. Kubernetes deployment remains manual.
 
 ## Troubleshooting
 

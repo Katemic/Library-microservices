@@ -1,18 +1,30 @@
+
 name: Frontend CI
 
 on:
   push:
+    branches-ignore:
+      - main
     paths:
       - 'Frontend/**'
       - '.github/workflows/frontend-ci.yml'
+      - '.github/workflows/frontend-cicd.yml'
 
   pull_request:
     paths:
       - 'Frontend/**'
       - '.github/workflows/frontend-ci.yml'
+      - '.github/workflows/frontend-cicd.yml'
+
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
-  verify:
+  build-and-test:
+    name: Build and test Frontend
     runs-on: ubuntu-latest
 
     defaults:
@@ -20,16 +32,21 @@ jobs:
         working-directory: Frontend
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: Frontend/package-lock.json
 
-      - run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-      - run: npm test
+      - name: Run automated tests
+        run: npm test
 
-      - run: npm run build
+      - name: Build
+        run: npm run build
