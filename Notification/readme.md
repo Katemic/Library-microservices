@@ -1,7 +1,3 @@
-Your content is correct. It just needs proper Markdown formatting. Copy everything below directly into your `README.md` file.
-
-Writing
-
 # Notification Service
 
 ## Overview
