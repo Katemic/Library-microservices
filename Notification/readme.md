@@ -22,8 +22,6 @@ It also synchronises user email addresses and stores processed notifications in 
 - Sends email notifications for loans, fines, and reservations.
 - Notifies users when reservations are ready for pickup.
 - Synchronises user email addresses from UserService.
-- Prevents duplicate notifications.
-- Supports dry-run mode for testing without sending emails.
 - Uses a dead-letter queue for failed messages.
 - Handles duplicate and out-of-order user events using versioning.
 
@@ -64,20 +62,6 @@ Brevo__ApiKey=your_brevo_api_key
 Brevo__SenderName=Library
 Brevo__SenderEmail=your_verified_sender_email
 ```
-
-### Dry Run Mode
-
-By default, the service runs in dry-run mode, meaning emails are logged but not actually sent.
-
-To enable email delivery, configure:
-
-env
-
-```env
-Notification__DryRun=false
-```
-
-A valid Brevo API key and verified sender email are required.
 
 ## Running the Service
 
