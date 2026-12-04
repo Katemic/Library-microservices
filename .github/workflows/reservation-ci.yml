@@ -1,0 +1,69 @@
+
+name: Reservation CI
+
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - 'ReservationAPIMicroservice/**'
+      - 'ReservationAPIMicroserviceTests/**'
+      - '.github/workflows/reservation-ci.yml'
+      - '.github/workflows/reservation-cicd.yml'
+
+  pull_request:
+    paths:
+      - 'ReservationAPIMicroservice/**'
+      - 'ReservationAPIMicroserviceTests/**'
+      - '.github/workflows/reservation-ci.yml'
+      - '.github/workflows/reservation-cicd.yml'
+
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test Reservation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore dependencies
+        run: >
+          dotnet restore
+          ReservationAPIMicroserviceTests/ReservationAPIMicroserviceTests.csproj
+
+      - name: Build
+        run: >
+          dotnet build
+          ReservationAPIMicroserviceTests/ReservationAPIMicroserviceTests.csproj
+          --configuration Release
+          --no-restore
+
+      - name: Run tests
+        run: >
+          dotnet test
+          ReservationAPIMicroserviceTests/ReservationAPIMicroserviceTests.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --logger "trx;LogFileName=reservation-tests.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reservation-test-results
+          path: TestResults/
+          if-no-files-found: warn

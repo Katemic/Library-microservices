@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Private environment files
+.env
+.env.*
+
+# Public frontend configuration
+!.env.example
+!.env.development
+!.env.compose
+
+# Private local overrides
+.env.local
+.env.*.local

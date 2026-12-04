@@ -1,0 +1,12 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import Keycloak from 'keycloak-js';
+import {configuration} from './config.js';
+import {createSession} from './session.js';
+import {createApi} from './api.js';
+import App from './App.jsx';
+import './styles.css';
+const config=configuration(import.meta.env);
+const session=createSession(new Keycloak(config.keycloak));
+const api=createApi(config,session);
+createRoot(document.getElementById('root')).render(<App api={api} session={session} config={config}/>);

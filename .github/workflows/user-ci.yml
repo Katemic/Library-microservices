@@ -1,0 +1,175 @@
+
+name: UserService CI
+
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - 'UserService/**'
+      - 'User.UnitTests/**'
+      - 'UserService.SecurityTests/**'
+      - '.github/workflows/user-ci.yml'
+      - '.github/workflows/user-cicd.yml'
+
+  pull_request:
+    paths:
+      - 'UserService/**'
+      - 'User.UnitTests/**'
+      - 'UserService.SecurityTests/**'
+      - '.github/workflows/user-ci.yml'
+      - '.github/workflows/user-cicd.yml'
+
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Build and run unit tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore User.UnitTests/UserService.UnitTests.csproj
+
+      - name: Build
+        run: >
+          dotnet build User.UnitTests/UserService.UnitTests.csproj
+          --configuration Release
+          --no-restore
+
+      - name: Run unit tests
+        run: >
+          dotnet test User.UnitTests/UserService.UnitTests.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --logger "trx;LogFileName=user-unit-tests.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: user-unit-test-results
+          path: TestResults/
+          if-no-files-found: warn
+
+  security-tests:
+    name: Build and run security tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: >
+          dotnet restore
+          UserService.SecurityTests/UserService.SecurityTests.csproj
+
+      - name: Build
+        run: >
+          dotnet build
+          UserService.SecurityTests/UserService.SecurityTests.csproj
+          --configuration Release
+          --no-restore
+
+      - name: Run security tests
+        run: >
+          dotnet test
+          UserService.SecurityTests/UserService.SecurityTests.csproj
+          --configuration Release
+          --no-build
+          --no-restore
+          --logger "trx;LogFileName=user-security-tests.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: user-security-test-results
+          path: TestResults/
+          if-no-files-found: warn
+
+  test-report:
+    name: Generate test report
+    needs:
+      - unit-tests
+      - security-tests
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download test results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: user-*-test-results
+          path: TestResults
+          merge-multiple: true
+
+      - name: Generate test summary
+        run: |
+          python3 <<'PY'
+          import glob
+          import os
+          import xml.etree.ElementTree as ET
+
+          ns = {
+              "t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
+          }
+
+          files = sorted(glob.glob("TestResults/**/*.trx", recursive=True))
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as report:
+              report.write("## UserService Test Report\n\n")
+
+              if not files:
+                  report.write("No test results available.\n")
+
+              for path in files:
+                  root = ET.parse(path).getroot()
+                  counters = root.find(".//t:Counters", ns)
+
+                  report.write(f"### {os.path.basename(path)}\n\n")
+
+                  if counters is not None:
+                      report.write("| Total | Passed | Failed |\n")
+                      report.write("|---|---|---|\n")
+                      report.write(
+                          f"| {counters.get('total')} "
+                          f"| {counters.get('passed')} "
+                          f"| {counters.get('failed')} |\n\n"
+                      )
+
+                  report.write("| Test | Result | Duration |\n")
+                  report.write("|---|---|---|\n")
+
+                  for test in root.findall(".//t:UnitTestResult", ns):
+                      name = test.get("testName")
+                      outcome = test.get("outcome")
+                      duration = test.get("duration")
+
+                      report.write(
+                          f"| {name} | {outcome} | {duration} |\n"
+                      )
+
+                  report.write("\n")
+          PY

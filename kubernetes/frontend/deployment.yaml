@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: library-frontend
+  namespace: library
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: library-frontend
+
+  template:
+    metadata:
+      labels:
+        app: library-frontend
+
+    spec:
+      containers:
+        - name: library-frontend
+          image: katemic/library-frontend:frontend-19de569792405a5e43cd1dd9c6fbd5d4c6ddd0ee
+          imagePullPolicy: Always
+
+          ports:
+            - name: http
+              containerPort: 80
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 15
+
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

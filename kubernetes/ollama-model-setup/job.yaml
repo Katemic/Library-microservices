@@ -1,0 +1,58 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ollama-model-setup
+  namespace: library
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 1800
+
+  template:
+    metadata:
+      labels:
+        app: ollama-model-setup
+
+    spec:
+      restartPolicy: OnFailure
+
+      containers:
+        - name: model-setup
+          image: ollama/ollama:latest
+          imagePullPolicy: IfNotPresent
+
+          env:
+            - name: OLLAMA_HOST
+              value: "http://ollama:11434"
+
+            - name: MODEL_NAME
+              value: "llama3.2:1b"
+
+          command:
+            - /bin/sh
+            - -ec
+
+          args:
+            - |
+              echo "Waiting for Ollama..."
+
+              until ollama list > /dev/null 2>&1; do
+                sleep 5
+              done
+
+              echo "Installing model: $MODEL_NAME"
+
+              ollama pull "$MODEL_NAME"
+
+              echo "Installed models:"
+
+              ollama list
+
+              echo "Model setup completed successfully."
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
