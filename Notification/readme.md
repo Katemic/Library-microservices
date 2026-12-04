@@ -110,5 +110,3 @@ The service uses MySQL with two main tables:
 
 - **Users:** Stores user IDs, email addresses, and user versions.
 - **ProcessedNotifications:** Stores successfully processed notification events to prevent duplicate emails.
-
-Important: Save the file as `README.md`, not `README.txt`. GitHub will automatically display the formatted headings, tables, lists, and code blocks.
