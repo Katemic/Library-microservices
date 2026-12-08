@@ -60,9 +60,15 @@ jobs:
           dotnet sonarscanner begin \
             /k:"Katemic_Library-microservices" \
             /o:"katemic" \
-            /d:sonar.token="$SONAR_TOKEN"
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
 
-          dotnet build
+          dotnet build --no-incremental
+
+          dotnet test --no-build \
+            /p:CollectCoverage=true \
+            /p:CoverletOutputFormat=opencover \
+            /p:CoverletOutput=./coverage.opencover.xml
 
           dotnet sonarscanner end \
             /d:sonar.token="$SONAR_TOKEN"

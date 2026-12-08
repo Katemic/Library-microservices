@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="coverlet.msbuild" Version="10.1.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.23" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="9.0.23" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
