@@ -1,23 +1,14 @@
-
 name: Loan CI
 
 on:
   push:
     branches-ignore:
+      - master
       - main
     paths:
       - 'Loan/**'
       - 'LoanUnitTests/**'
       - '.github/workflows/loan-ci.yml'
-      - '.github/workflows/loan-cicd.yml'
-
-  pull_request:
-    paths:
-      - 'Loan/**'
-      - 'LoanUnitTests/**'
-      - '.github/workflows/loan-ci.yml'
-      - '.github/workflows/loan-cicd.yml'
-
   workflow_dispatch:
   workflow_call:
 
@@ -53,11 +44,20 @@ jobs:
           --configuration Release
           --no-build
           --no-restore
+          /p:CollectCoverage=true
+          /p:CoverletOutputFormat=opencover
+          /p:CoverletOutput=${{ github.workspace }}/coverage/loan.opencover.xml
           --
           --report-trx
-          --coverage
-          --coverage-output-format cobertura
           --results-directory ${{ github.workspace }}/TestResults
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-loan
+          path: coverage/loan.opencover.xml
+          if-no-files-found: warn
 
       - name: Upload test results
         if: always()

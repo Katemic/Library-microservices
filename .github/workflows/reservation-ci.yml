@@ -1,23 +1,14 @@
-
 name: Reservation CI
 
 on:
   push:
     branches-ignore:
+      - master
       - main
     paths:
       - 'ReservationAPIMicroservice/**'
       - 'ReservationAPIMicroserviceTests/**'
       - '.github/workflows/reservation-ci.yml'
-      - '.github/workflows/reservation-cicd.yml'
-
-  pull_request:
-    paths:
-      - 'ReservationAPIMicroservice/**'
-      - 'ReservationAPIMicroserviceTests/**'
-      - '.github/workflows/reservation-ci.yml'
-      - '.github/workflows/reservation-cicd.yml'
-
   workflow_dispatch:
   workflow_call:
 
@@ -57,8 +48,19 @@ jobs:
           --configuration Release
           --no-build
           --no-restore
+          /p:CollectCoverage=true
+          /p:CoverletOutputFormat=opencover
+          /p:CoverletOutput=${{ github.workspace }}/coverage/reservation.opencover.xml
           --logger "trx;LogFileName=reservation-tests.trx"
           --results-directory TestResults
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-reservation
+          path: coverage/reservation.opencover.xml
+          if-no-files-found: warn
 
       - name: Upload test results
         if: always()

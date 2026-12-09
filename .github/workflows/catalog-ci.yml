@@ -1,23 +1,14 @@
-﻿
-name: Catalog CI
+﻿name: Catalog CI
 
 on:
   push:
     branches-ignore:
+      - master
       - main
     paths:
       - 'Catalog/**'
       - 'Catalog.Tests/**'
       - '.github/workflows/catalog-ci.yml'
-      - '.github/workflows/catalog-cicd.yml'
-
-  pull_request:
-    paths:
-      - 'Catalog/**'
-      - 'Catalog.Tests/**'
-      - '.github/workflows/catalog-ci.yml'
-      - '.github/workflows/catalog-cicd.yml'
-
   workflow_dispatch:
   workflow_call:
 
@@ -53,8 +44,19 @@ jobs:
           --configuration Release
           --no-build
           --no-restore
+          /p:CollectCoverage=true
+          /p:CoverletOutputFormat=opencover
+          /p:CoverletOutput=${{ github.workspace }}/coverage/catalog.opencover.xml
           --logger "trx;LogFileName=catalog-unit-tests.trx"
           --results-directory TestResults
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-catalog
+          path: coverage/catalog.opencover.xml
+          if-no-files-found: warn
 
       - name: Upload test results
         if: always()

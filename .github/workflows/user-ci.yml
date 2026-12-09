@@ -1,25 +1,15 @@
-
 name: UserService CI
 
 on:
   push:
     branches-ignore:
+      - master
       - main
     paths:
       - 'UserService/**'
       - 'User.UnitTests/**'
       - 'UserService.SecurityTests/**'
       - '.github/workflows/user-ci.yml'
-      - '.github/workflows/user-cicd.yml'
-
-  pull_request:
-    paths:
-      - 'UserService/**'
-      - 'User.UnitTests/**'
-      - 'UserService.SecurityTests/**'
-      - '.github/workflows/user-ci.yml'
-      - '.github/workflows/user-cicd.yml'
-
   workflow_dispatch:
   workflow_call:
 
@@ -55,8 +45,19 @@ jobs:
           --configuration Release
           --no-build
           --no-restore
+          /p:CollectCoverage=true
+          /p:CoverletOutputFormat=opencover
+          /p:CoverletOutput=${{ github.workspace }}/coverage/user-unit.opencover.xml
           --logger "trx;LogFileName=user-unit-tests.trx"
           --results-directory TestResults
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-user-unit
+          path: coverage/user-unit.opencover.xml
+          if-no-files-found: warn
 
       - name: Upload test results
         if: always()
@@ -98,8 +99,19 @@ jobs:
           --configuration Release
           --no-build
           --no-restore
+          /p:CollectCoverage=true
+          /p:CoverletOutputFormat=opencover
+          /p:CoverletOutput=${{ github.workspace }}/coverage/user-security.opencover.xml
           --logger "trx;LogFileName=user-security-tests.trx"
           --results-directory TestResults
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-user-security
+          path: coverage/user-security.opencover.xml
+          if-no-files-found: warn
 
       - name: Upload test results
         if: always()

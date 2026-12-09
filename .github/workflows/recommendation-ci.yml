@@ -3,23 +3,13 @@ name: Recommendation CI
 on:
   push:
     branches-ignore:
-      - main
       - master
+      - main
     paths:
       - 'Recommendation/**'
       - 'Recommendation.UnitTest/**'
       - 'Recommendation.IntegrationTests/**'
       - '.github/workflows/recommendation-ci.yml'
-      - '.github/workflows/recommendation-cicd.yml'
-
-  pull_request:
-    paths:
-      - 'Recommendation/**'
-      - 'Recommendation.UnitTest/**'
-      - 'Recommendation.IntegrationTests/**'
-      - '.github/workflows/recommendation-ci.yml'
-      - '.github/workflows/recommendation-cicd.yml'
-
   workflow_dispatch:
   workflow_call:
 
@@ -59,8 +49,19 @@ jobs:
           --configuration Release
           --no-build
           --no-restore
+          /p:CollectCoverage=true
+          /p:CoverletOutputFormat=opencover
+          /p:CoverletOutput=${{ github.workspace }}/coverage/recommendation-unit.opencover.xml
           --logger "trx;LogFileName=recommendation-unit-tests.trx"
           --results-directory TestResults
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-recommendation-unit
+          path: coverage/recommendation-unit.opencover.xml
+          if-no-files-found: warn
 
       - name: Upload test results
         if: always()
@@ -135,8 +136,19 @@ jobs:
           --configuration Release
           --no-build
           --no-restore
+          /p:CollectCoverage=true
+          /p:CoverletOutputFormat=opencover
+          /p:CoverletOutput=${{ github.workspace }}/coverage/recommendation-integration.opencover.xml
           --logger "trx;LogFileName=recommendation-integration-tests.trx"
           --results-directory TestResults
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-recommendation-integration
+          path: coverage/recommendation-integration.opencover.xml
+          if-no-files-found: warn
 
       - name: Upload test results
         if: always()

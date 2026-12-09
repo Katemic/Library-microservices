@@ -2,25 +2,29 @@ name: CI
 
 on:
   push:
-    branches: [master]
-  pull_request:
-    types: [opened, synchronize, reopened]
+    branches:
+      - master
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  user:
+    uses: ./.github/workflows/user-ci.yml
   recommendation:
     uses: ./.github/workflows/recommendation-ci.yml
-  # one block per service:
-  # catalog:
-  #   uses: ./.github/workflows/catalog-ci.yml
+  catalog:
+    uses: ./.github/workflows/catalog-ci.yml
+  loan:
+    uses: ./.github/workflows/loan-ci.yml
+  reservation:
+    uses: ./.github/workflows/reservation-ci.yml
 
   sonar:
     name: Sonar analysis
-    needs: [recommendation]            # list every service job here
-    if: ${{ !cancelled() }}            # still analyze when some tests fail
+    needs: [user, recommendation, catalog, loan, reservation]
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - name: Set up JDK 21
@@ -46,7 +50,7 @@ jobs:
         run: dotnet tool install --global dotnet-sonarscanner
 
       - name: Download coverage reports
-        uses: actions/download-artifact@v4   # pin to a commit SHA like your other actions
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: coverage-*
           path: coverage
