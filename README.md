@@ -31,30 +31,8 @@ This project was developed as part of the Development of Large Systems course by
 
 The frontend communicates with backend services through REST and GraphQL. In Kubernetes, Kong acts as the API gateway; in Docker Compose, the frontend calls the APIs directly. Keycloak handles authentication using OpenID Connect and JWT access tokens. Backend services enforce their own authorization rules and primarily communicate asynchronously through RabbitMQ.
 
-```mermaid
-flowchart TD
-    UI[React frontend] -->|OIDC / PKCE| KC[Keycloak]
-    UI -->|REST / GraphQL| GW[Kong - Kubernetes only]
-    GW --> C[Catalog]
-    GW --> L[Loan]
-    GW --> R[Reservation]
-    GW --> U[User]
-    GW --> REC[Recommendation]
-    C --> CDB[(MySQL + MongoDB)]
-    L --> LDB[(MySQL)]
-    R --> RDB[(MySQL)]
-    U --> UDB[(MySQL)]
-    REC --> GDB[(Neo4j)]
-    REC --> AI[Ollama]
-    C --> MQ[RabbitMQ]
-    U --> MQ
-    L <--> MQ
-    R <--> MQ
-    MQ --> REC
-    MQ --> N[Notification worker]
-    N --> NDB[(MySQL)]
-    N --> B[Brevo email API]
-```
+<img width="1177" height="949" alt="image" src="https://github.com/user-attachments/assets/4c6a300e-e60c-483d-a2aa-56e4c400a126" />
+
 
 Each service owns its data. Services maintain local projections of information received through events rather than accessing other services' databases directly.
 
