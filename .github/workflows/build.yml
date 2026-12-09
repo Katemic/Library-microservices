@@ -14,6 +14,33 @@ jobs:
   build:
     name: Build, test and analyze
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      neo4j:
+        image: neo4j:5
+        env:
+          NEO4J_AUTH: neo4j/testpassword
+        ports:
+          - 7687:7687
+        options: >-
+          --health-cmd "cypher-shell -u neo4j -p testpassword 'RETURN 1'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      rabbitmq:
+        image: rabbitmq:4-management
+        env:
+          RABBITMQ_DEFAULT_USER: test
+          RABBITMQ_DEFAULT_PASS: testpassword
+        ports:
+          - 5672:5672
+          - 15672:15672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
 
     steps:
       - name: Set up JDK 21
@@ -30,10 +57,19 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
 
       - name: Install SonarScanner
         run: dotnet tool install --global dotnet-sonarscanner
+
+      - name: Initialize Neo4j schema
+        run: |
+          docker exec -i ${{ job.services.neo4j.id }} \
+            cypher-shell -u neo4j -p testpassword \
+            < Recommendation/Database/schema.cypher
 
       - name: Build, test and analyze
         env:
@@ -49,7 +85,7 @@ jobs:
 
           TEST_EXIT=0
           dotnet test --no-build \
-            --filter "FullyQualifiedName!~IntegrationTests&FullyQualifiedName!~LoanReservationSystemTest" \
+            --filter "FullyQualifiedName!~LoanReservationSystemTest" \
             /p:CollectCoverage=true \
             /p:CoverletOutputFormat=opencover \
             /p:CoverletOutput=./coverage.opencover.xml || TEST_EXIT=$?
