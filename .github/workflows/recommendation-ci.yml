@@ -1,5 +1,5 @@
 
-name: Recommendation CI
+name: Recommendation CI 
 
 on:
   push:
