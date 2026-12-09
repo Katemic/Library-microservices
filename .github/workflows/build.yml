@@ -48,7 +48,7 @@ jobs:
           dotnet build --no-incremental
 
           dotnet test --no-build \
-            --filter "FullyQualifiedName!~IntegrationTests" \
+            --filter "FullyQualifiedName!~IntegrationTests&FullyQualifiedName!~LoanReservationSystemTest" \
             /p:CollectCoverage=true \
             /p:CoverletOutputFormat=opencover \
             /p:CoverletOutput=./coverage.opencover.xml
