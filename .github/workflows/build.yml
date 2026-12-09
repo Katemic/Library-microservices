@@ -1,47 +1,27 @@
-name: SonarQube
+name: CI
 
 on:
   push:
-    branches:
-      - master
+    branches: [master]
   pull_request:
     types: [opened, synchronize, reopened]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build, test and analyze
+  recommendation:
+    uses: ./.github/workflows/recommendation-ci.yml
+  # one block per service:
+  # catalog:
+  #   uses: ./.github/workflows/catalog-ci.yml
+
+  sonar:
+    name: Sonar analysis
+    needs: [recommendation]            # list every service job here
+    if: ${{ !cancelled() }}            # still analyze when some tests fail
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    services:
-      neo4j:
-        image: neo4j:5
-        env:
-          NEO4J_AUTH: neo4j/testpassword
-        ports:
-          - 7687:7687
-        options: >-
-          --health-cmd "cypher-shell -u neo4j -p testpassword 'RETURN 1'"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
-      rabbitmq:
-        image: rabbitmq:4-management
-        env:
-          RABBITMQ_DEFAULT_USER: test
-          RABBITMQ_DEFAULT_PASS: testpassword
-        ports:
-          - 5672:5672
-          - 15672:15672
-        options: >-
-          --health-cmd "rabbitmq-diagnostics -q ping"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
-
     steps:
       - name: Set up JDK 21
         uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
@@ -65,13 +45,14 @@ jobs:
       - name: Install SonarScanner
         run: dotnet tool install --global dotnet-sonarscanner
 
-      - name: Initialize Neo4j schema
-        run: |
-          docker exec -i ${{ job.services.neo4j.id }} \
-            cypher-shell -u neo4j -p testpassword \
-            < Recommendation/Database/schema.cypher
+      - name: Download coverage reports
+        uses: actions/download-artifact@v4   # pin to a commit SHA like your other actions
+        with:
+          pattern: coverage-*
+          path: coverage
+          merge-multiple: true
 
-      - name: Build, test and analyze
+      - name: Analyze
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
@@ -79,18 +60,9 @@ jobs:
             /k:"Katemic_Library-microservices" \
             /o:"katemic" \
             /d:sonar.token="$SONAR_TOKEN" \
-            /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml"
+            /d:sonar.cs.opencover.reportsPaths="coverage/*.opencover.xml" \
+            /d:sonar.exclusions="coverage/**"
 
           dotnet build --no-incremental
 
-          TEST_EXIT=0
-          dotnet test --no-build \
-            --filter "FullyQualifiedName!~LoanReservationSystemTest" \
-            /p:CollectCoverage=true \
-            /p:CoverletOutputFormat=opencover \
-            /p:CoverletOutput=./coverage.opencover.xml || TEST_EXIT=$?
-
-          dotnet sonarscanner end \
-            /d:sonar.token="$SONAR_TOKEN"
-
-          exit $TEST_EXIT
+          dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
