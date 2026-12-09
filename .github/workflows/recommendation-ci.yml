@@ -79,6 +79,19 @@ jobs:
           --logger "trx;LogFileName=recommendation-unit-tests.trx"
           --results-directory TestResults
 
+      - name: End Sonar analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: recommendation-unit-test-results
+          path: TestResults/
+          if-no-files-found: warn
+
   integration-tests:
     name: Build and run integration tests
     runs-on: ubuntu-latest
@@ -155,8 +168,3 @@ jobs:
           name: recommendation-integration-test-results
           path: TestResults/
           if-no-files-found: warn
-
-      - name: End Sonar analysis
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
