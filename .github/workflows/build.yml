@@ -47,11 +47,14 @@ jobs:
 
           dotnet build --no-incremental
 
+          TEST_EXIT=0
           dotnet test --no-build \
             --filter "FullyQualifiedName!~IntegrationTests&FullyQualifiedName!~LoanReservationSystemTest" \
             /p:CollectCoverage=true \
             /p:CoverletOutputFormat=opencover \
-            /p:CoverletOutput=./coverage.opencover.xml
+            /p:CoverletOutput=./coverage.opencover.xml || TEST_EXIT=$?
 
           dotnet sonarscanner end \
             /d:sonar.token="$SONAR_TOKEN"
+
+          exit $TEST_EXIT
