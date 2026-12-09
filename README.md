@@ -194,21 +194,6 @@ docker compose down                               # Remove containers, preserve 
 
 **Destructive reset:** `docker compose down -v` deletes named volumes, including databases, Keycloak accounts, RabbitMQ data and downloaded Ollama models. Only use it when you intentionally want a fresh development environment.
 
-### Frontend development with hot reload
-
-With the Compose backend running:
-
-```bash
-docker compose stop library-frontend
-cd Frontend
-npm ci
-npm run dev:compose
-```
-
-Open <http://localhost:5173>. `npm run dev` instead uses the Kubernetes gateway configuration in `.env.development`. `npm run build` builds the frontend; `npm test` executes its tests. See [Frontend README](Frontend/README.md).
-
-The root Compose file is the recommended integrated setup. The individual microservice directories also contain local Compose configurations for isolated service development; their ports and configuration may differ. `compose.integration.yaml` is a backend-only alternative that expects Ollama on the host (`host.docker.internal:11434`) for AI-assisted recommendations, rather than starting an Ollama container.
-
 ## Local Kubernetes deployment
 
 This setup simulates a production-like environment with Kong, independently deployed workloads, persistent volumes, initialization Jobs, observability and autoscaling. It uses prebuilt, explicitly tagged Docker Hub images. It is not a hardened public production deployment.
