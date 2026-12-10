@@ -440,7 +440,7 @@ npm run build
 
 GitHub Actions workflows in [`.github/workflows/`](.github/workflows/) validate individual services and the frontend. On pushes to `main`, the service-specific CI/CD workflows run their CI checks and publish Docker images to Docker Hub with `latest` and commit-based tags when those checks succeed. Loan and Reservation additionally require the cooperation test workflow (`system-ci.yml`). Kubernetes deployment is manual (Continuous Delivery).
 
-The image publishing workflows require the repository variable `DOCKERHUB_USERNAME` and secret `DOCKERHUB_TOKEN`. Static analysis uses `SONAR_TOKEN` in `build.yml`; in this repository snapshot that workflow is configured for pushes to `master` and manual dispatch, not `main`. Sonar analysis is not a publication gate in the service CI/CD workflows.
+The image publishing workflows require the repository variable `DOCKERHUB_USERNAME` and secret `DOCKERHUB_TOKEN`. Static analysis uses `SONAR_TOKEN` in `build.yml`. Sonar analysis is not a publication gate in the service CI/CD workflows.
 
 Database migrations are versioned with Flyway for Catalog, Loan, Reservation and Notification, and EF Core migrations for UserService. Neo4j schema and MongoDB initialization scripts are tracked in the repository. Source changes are managed through Git and feature branches/pull requests.
 
