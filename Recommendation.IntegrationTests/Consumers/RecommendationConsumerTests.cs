@@ -31,10 +31,10 @@ public sealed class RecommendationConsumerTests
             .AddInMemoryCollection(
                 new Dictionary<string, string?>
                 {
-                    ["RabbitMQ:Host"] = "localhost",
-                    ["RabbitMQ:Port"] = "5672",
-                    ["RabbitMQ:Username"] = "test",
-                    ["RabbitMQ:Password"] = "testpassword"
+                    ["RabbitMQ:Host"] = TestInfrastructure.RabbitHost,
+                    ["RabbitMQ:Port"] = TestInfrastructure.RabbitPort.ToString(),
+                    ["RabbitMQ:Username"] = TestInfrastructure.RabbitUsername,
+                    ["RabbitMQ:Password"] = TestInfrastructure.RabbitPassword
                 })
             .Build();
 
