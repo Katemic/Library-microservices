@@ -16,6 +16,8 @@
     <PackageReference Include="MSTest" Version="4.2.3" />
     <PackageReference Include="Neo4j.Driver" Version="6.5.1" />
     <PackageReference Include="RabbitMQ.Client" Version="7.2.2" />
+    <PackageReference Include="Testcontainers.Neo4j" Version="4.17.0" />
+    <PackageReference Include="Testcontainers.RabbitMq" Version="4.17.0" />
   </ItemGroup>
 
   <ItemGroup>
